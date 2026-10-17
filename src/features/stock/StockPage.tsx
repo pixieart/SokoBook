@@ -1,10 +1,359 @@
-import { FeaturePlaceholder } from '../../components/FeaturePlaceholder'
+import { liveQuery } from 'dexie'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { repositories } from '../../db'
+import type { Batch, BatchItem, Sale } from '../../db'
+import { formatKes } from '../../i18n/formatKes'
+import { BatchForm, type NewBatchDetails } from './BatchForm'
+import {
+  getBatchStockSummary,
+  isSlowStock,
+  SLOW_STOCK_DAYS,
+} from './stockMetrics'
+
+interface StockData {
+  batches: Batch[]
+  items: BatchItem[]
+  sales: Sale[]
+}
+
+type StockFilter = 'inStock' | 'soldOut'
+
+function unitLabel(unit: Batch['unit'], quantity: number): string {
+  const singular = quantity === 1
+  switch (unit) {
+    case 'bale':
+      return singular ? 'bale' : 'bales'
+    case 'bundle':
+      return singular ? 'bundle' : 'bundles'
+    default:
+      return singular ? 'piece' : 'pieces'
+  }
+}
 
 export function StockPage() {
+  const [data, setData] = useState<StockData>({
+    batches: [],
+    items: [],
+    sales: [],
+  })
+  const [error, setError] = useState<string | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
+  const [filter, setFilter] = useState<StockFilter>('inStock')
+
+  useEffect(() => {
+    const subscription = liveQuery(async () => {
+      const [batches, items, sales] = await Promise.all([
+        repositories.listBatches(),
+        repositories.listBatchItems(),
+        repositories.listSales(),
+      ])
+      return { batches, items, sales }
+    }).subscribe({
+      next: (nextData) => {
+        setData(nextData)
+        setError(null)
+      },
+      error: (cause: unknown) => {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : 'Could not load your stock. Please try again.',
+        )
+      },
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const stockBatches = useMemo(
+    () =>
+      data.batches.map((batch) => {
+        const items = data.items.filter((item) => item.batchId === batch.id)
+        return {
+          batch,
+          items,
+          summary: getBatchStockSummary(items),
+          isSlow: isSlowStock(
+            batch,
+            data.sales.filter((sale) => sale.batchId === batch.id),
+          ),
+        }
+      }),
+    [data],
+  )
+  const inStockCount = stockBatches.filter(
+    ({ summary }) => summary.remainingQuantity > 0,
+  ).length
+  const soldOutCount = stockBatches.length - inStockCount
+  const visibleBatches = stockBatches.filter(({ summary }) =>
+    filter === 'inStock'
+      ? summary.remainingQuantity > 0
+      : summary.remainingQuantity === 0,
+  )
+
+  async function createBatch(details: NewBatchDetails) {
+    setIsCreating(true)
+    setError(null)
+    try {
+      await repositories.createBatch({
+        name: details.name,
+        unit: details.unit,
+        buyDate: details.buyDate,
+        costTotal: details.quantity * details.buyingPrice,
+        notes: '',
+        items: [
+          {
+            name: details.name,
+            category: 'other',
+            quantity: details.quantity,
+            buyingPrice: details.buyingPrice,
+            sellingPrice: details.sellingPrice,
+          },
+        ],
+      })
+      setIsFormOpen(false)
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Could not save this batch. Please try again.',
+      )
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
+  async function createSampleBatch() {
+    setIsCreating(true)
+    setError(null)
+    try {
+      await repositories.createBatch({
+        name: 'Sample jeans bale',
+        supplier: 'Sample supplier',
+        buyDate: new Date(),
+        notes: 'Sample packing list. Edit these items or add your own.',
+        items: [
+          {
+            name: 'Men jeans',
+            category: 'Jeans',
+            quantity: 12,
+            buyingPrice: 900,
+            sellingPrice: 1500,
+            marketPrice: 1800,
+          },
+          {
+            name: 'Women jeans',
+            category: 'Jeans',
+            quantity: 8,
+            buyingPrice: 1100,
+            sellingPrice: 1800,
+            marketPrice: 2000,
+          },
+        ],
+      })
+    } catch {
+      setError('Could not create sample stock. Please try again.')
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
   return (
-    <FeaturePlaceholder
-      title="Stock"
-      description="Your stock list will appear here."
-    />
+    <section className="space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Stock</h1>
+          <p className="mt-1 text-[#5d6e62]">
+            Keep every item in each bale easy to find.
+          </p>
+        </div>
+        {!isFormOpen && (
+          <button
+            type="button"
+            onClick={() => setIsFormOpen(true)}
+            className="min-h-12 shrink-0 rounded-xl bg-[#087f4b] px-4 font-bold text-white"
+          >
+            + Add batch
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+          {error}
+        </p>
+      )}
+
+      <Link
+        to="/stock/general"
+        className="flex min-h-12 items-center justify-center rounded-xl bg-[#19291f] px-4 font-semibold text-white"
+      >
+        General stock
+      </Link>
+
+      {isFormOpen && (
+        <BatchForm
+          isSaving={isCreating}
+          onCancel={() => setIsFormOpen(false)}
+          onSave={createBatch}
+        />
+      )}
+
+      {data.batches.length === 0 ? (
+        <div className="rounded-2xl bg-white p-5">
+          <p className="font-semibold">No stock yet</p>
+          <p className="mt-1 text-sm text-[#5d6e62]">
+            Add your first batch to start tracking stock and sales.
+          </p>
+          {!isFormOpen && (
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="mt-4 min-h-12 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white"
+            >
+              Add your first batch
+            </button>
+          )}
+          {!isFormOpen && (
+            <button
+              type="button"
+              disabled={isCreating}
+              onClick={() => void createSampleBatch()}
+              className="mt-2 min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b] disabled:opacity-50"
+            >
+              {isCreating ? 'Adding sample…' : 'Try a sample packing list'}
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <div
+            className="grid grid-cols-2 rounded-xl bg-[#e7ece7] p-1"
+            aria-label="Filter batches"
+          >
+            <button
+              type="button"
+              aria-pressed={filter === 'inStock'}
+              onClick={() => setFilter('inStock')}
+              className={`min-h-12 rounded-lg px-2 text-sm font-semibold ${
+                filter === 'inStock'
+                  ? 'bg-white text-[#087f4b] shadow-sm'
+                  : 'text-[#5d6e62]'
+              }`}
+            >
+              In stock ({inStockCount})
+            </button>
+            <button
+              type="button"
+              aria-pressed={filter === 'soldOut'}
+              onClick={() => setFilter('soldOut')}
+              className={`min-h-12 rounded-lg px-2 text-sm font-semibold ${
+                filter === 'soldOut'
+                  ? 'bg-white text-[#087f4b] shadow-sm'
+                  : 'text-[#5d6e62]'
+              }`}
+            >
+              Sold out ({soldOutCount})
+            </button>
+          </div>
+
+          {visibleBatches.length === 0 ? (
+            <p className="rounded-2xl bg-white p-5 text-sm text-[#5d6e62]">
+              {filter === 'inStock'
+                ? 'No batches have stock left.'
+                : 'No sold-out batches yet.'}
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {visibleBatches.map(({ batch, items, summary, isSlow }) => (
+                <li
+                  key={batch.id}
+                  className={`rounded-2xl bg-white p-4 ${
+                    isSlow ? 'ring-1 ring-[#e6b85c]' : ''
+                  }`}
+                >
+                  <Link
+                    to={`/stock/${batch.id}`}
+                    className="block rounded-lg focus:outline-none focus:ring-2 focus:ring-[#087f4b]"
+                  >
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="font-bold">{batch.name}</span>
+                      {isSlow && (
+                        <span className="shrink-0 rounded-full bg-[#fff4d6] px-2 py-1 text-xs font-semibold text-[#704b00]">
+                          Slow stock
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-sm text-[#5d6e62]">
+                      {summary.remainingQuantity}{' '}
+                      {unitLabel(batch.unit, summary.remainingQuantity)} left
+                    </span>
+                    <span className="mt-3 block text-sm text-[#5d6e62]">
+                      {summary.soldQuantity} of {summary.totalQuantity} sold
+                    </span>
+                    <span
+                      role="progressbar"
+                      aria-label={`${batch.name} sold`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(summary.percentSold)}
+                      className="mt-2 block h-3 overflow-hidden rounded-full bg-[#e7ece7]"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-[#087f4b]"
+                        style={{
+                          width: `${Math.min(100, summary.percentSold)}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="mt-2 flex min-h-12 items-center justify-between border-t border-[#edf1ed] pt-2 font-semibold text-[#087f4b]">
+                      <span>View batch details</span>
+                      <span aria-hidden="true">›</span>
+                    </span>
+                  </Link>
+                  <Link
+                    to={`/stock/${batch.id}/packing-list`}
+                    className="mt-1 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+                  >
+                    {items.length} packing-list{' '}
+                    {items.length === 1 ? 'item' : 'items'}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {data.batches.length > 0 && (
+        <>
+          {!isFormOpen && (
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+            >
+              + Add batch
+            </button>
+          )}
+          <p className="text-sm text-[#5d6e62]">
+            Slow stock means no sale in the last {SLOW_STOCK_DAYS} days.
+          </p>
+          {data.items.length > 0 && (
+            <p className="text-sm font-semibold text-[#19291f]">
+              Items at buying price:{' '}
+              {formatKes(
+                data.items.reduce(
+                  (sum, item) =>
+                    sum + item.quantityRemaining * item.buyingPrice,
+                  0,
+                ),
+              )}
+            </p>
+          )}
+        </>
+      )}
+    </section>
   )
 }

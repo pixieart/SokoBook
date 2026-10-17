@@ -3,6 +3,9 @@ import { db, SokoBookDatabase } from './database'
 import type {
   Batch,
   BatchChanges,
+  BatchItem,
+  BatchItemChanges,
+  BatchItemInput,
   Expense,
   ExpenseChanges,
   NewBatch,
@@ -11,6 +14,8 @@ import type {
   NewSale,
   OwnerWithdrawal,
   OwnerWithdrawalChanges,
+  PackingListColumnMapping,
+  PackingListPhoto,
   Sale,
   SaleChanges,
   Settings,
@@ -44,6 +49,27 @@ function validateMoney(amount: number, label: string): void {
   if (!Number.isFinite(amount) || amount < 0) {
     throw new Error(`${label} must be a non-negative number.`)
   }
+}
+
+function validateBatchItem(item: BatchItemInput): number {
+  validatePositiveQuantity(item.quantity)
+  const quantityRemaining = item.quantityRemaining ?? item.quantity
+  if (
+    !Number.isFinite(quantityRemaining) ||
+    quantityRemaining < 0 ||
+    quantityRemaining > item.quantity
+  ) {
+    throw new Error('Remaining quantity must be between zero and quantity.')
+  }
+  validateMoney(item.buyingPrice, 'Buying price')
+  validateMoney(item.sellingPrice, 'Selling price')
+  if (item.marketPrice !== undefined) {
+    validateMoney(item.marketPrice, 'Market price')
+  }
+  if (item.restockLevel !== undefined) {
+    validateMoney(item.restockLevel, 'Restock level')
+  }
+  return quantityRemaining
 }
 
 async function listRecords<T extends SoftDeletable>(
@@ -92,6 +118,14 @@ function getSaleTotal(quantity: number, unitPrice: number): number {
   return Math.round(quantity * unitPrice)
 }
 
+function makeItemRecord(
+  batchId: number,
+  input: BatchItemInput,
+): Omit<BatchItem, 'id'> {
+  const quantityRemaining = validateBatchItem(input)
+  return { ...input, batchId, quantityRemaining, isDeleted: false }
+}
+
 export function createRepositories(database: SokoBookDatabase) {
   const expenses = createSimpleRepository<Expense>(database.expenses)
   const withdrawals = createSimpleRepository<OwnerWithdrawal>(
@@ -100,55 +134,51 @@ export function createRepositories(database: SokoBookDatabase) {
 
   return {
     async createBatch(input: NewBatch): Promise<number> {
-      const quantityRemaining = input.quantityRemaining ?? input.quantity
-      if (
-        !Number.isFinite(input.quantity) ||
-        input.quantity <= 0 ||
-        !Number.isFinite(quantityRemaining) ||
-        quantityRemaining < 0 ||
-        quantityRemaining > input.quantity
-      ) {
-        throw new Error('Remaining quantity must be between zero and quantity.')
+      if (input.costTotal !== undefined) {
+        validateMoney(input.costTotal, 'Cost')
       }
-      validateMoney(input.costTotal, 'Cost')
+      const { items, ...batchInput } = input
 
-      return database.batches.add({
-        ...input,
-        quantityRemaining,
-        isDeleted: false,
-      })
+      return database.transaction(
+        'rw',
+        database.batches,
+        database.batchItems,
+        async () => {
+          const batchId = await database.batches.add({
+            ...batchInput,
+            isDeleted: false,
+          })
+          const batchItems = items?.length
+            ? items
+            : [
+                {
+                  name: 'Whole bale',
+                  category: 'other',
+                  quantity: 1,
+                  buyingPrice: input.costTotal ?? 0,
+                  sellingPrice: 0,
+                },
+              ]
+          await database.batchItems.bulkAdd(
+            batchItems.map((item) => makeItemRecord(batchId, item)),
+          )
+          return batchId
+        },
+      )
     },
 
     async updateBatch(id: number, changes: BatchChanges): Promise<void> {
-      await database.transaction('rw', database.batches, async () => {
-        const batch = requireRecord(
-          await database.batches.get(id),
-          'Batch not found.',
-        )
-        if (batch.isDeleted) {
-          throw new Error('Deleted batches cannot be edited.')
-        }
-
-        const soldQuantity = batch.quantity - batch.quantityRemaining
-        const quantity = changes.quantity ?? batch.quantity
-        if (!Number.isFinite(quantity) || quantity < soldQuantity) {
-          throw new Error('Batch quantity cannot be less than quantity sold.')
-        }
-        if (soldQuantity > 0 && changes.unit && changes.unit !== batch.unit) {
-          throw new Error(
-            'The unit cannot be changed after stock has been sold.',
-          )
-        }
-        if (changes.costTotal !== undefined) {
-          validateMoney(changes.costTotal, 'Cost')
-        }
-
-        await database.batches.update(id, {
-          ...changes,
-          quantity,
-          quantityRemaining: quantity - soldQuantity,
-        })
-      })
+      if (changes.costTotal !== undefined) {
+        validateMoney(changes.costTotal, 'Cost')
+      }
+      const batch = requireRecord(
+        await database.batches.get(id),
+        'Batch not found.',
+      )
+      if (batch.isDeleted) {
+        throw new Error('Deleted batches cannot be edited.')
+      }
+      await database.batches.update(id, changes)
     },
 
     async softDeleteBatch(id: number): Promise<void> {
@@ -191,6 +221,179 @@ export function createRepositories(database: SokoBookDatabase) {
         )
     },
 
+    async createBatchItem(
+      batchId: number,
+      input: BatchItemInput,
+    ): Promise<number> {
+      return database.transaction(
+        'rw',
+        database.batches,
+        database.batchItems,
+        async () => {
+          const batch = requireRecord(
+            await database.batches.get(batchId),
+            'Batch not found.',
+          )
+          if (batch.isDeleted) {
+            throw new Error('Items cannot be added to a deleted batch.')
+          }
+          return database.batchItems.add(makeItemRecord(batchId, input))
+        },
+      )
+    },
+
+    async createBatchItems(
+      batchId: number,
+      inputs: BatchItemInput[],
+    ): Promise<number[]> {
+      if (inputs.length === 0) {
+        throw new Error('Add at least one item before saving.')
+      }
+      const records = inputs.map((input) => makeItemRecord(batchId, input))
+      return database.transaction(
+        'rw',
+        database.batches,
+        database.batchItems,
+        async () => {
+          const batch = requireRecord(
+            await database.batches.get(batchId),
+            'Batch not found.',
+          )
+          if (batch.isDeleted) {
+            throw new Error('Items cannot be added to a deleted batch.')
+          }
+          return database.batchItems.bulkAdd(records, { allKeys: true })
+        },
+      )
+    },
+
+    async updateBatchItem(
+      id: number,
+      changes: BatchItemChanges,
+    ): Promise<void> {
+      await database.transaction(
+        'rw',
+        database.batchItems,
+        database.sales,
+        async () => {
+          const item = requireRecord(
+            await database.batchItems.get(id),
+            'Batch item not found.',
+          )
+          if (item.isDeleted) {
+            throw new Error('Deleted batch items cannot be edited.')
+          }
+          const quantity = changes.quantity ?? item.quantity
+          const soldQuantity = item.quantity - item.quantityRemaining
+          if (!Number.isFinite(quantity) || quantity < soldQuantity) {
+            throw new Error(
+              'Item quantity cannot be less than quantity already sold.',
+            )
+          }
+          const merged = { ...item, ...changes, quantity }
+          validateBatchItem({
+            ...merged,
+            quantityRemaining: quantity - soldQuantity,
+          })
+          await database.batchItems.update(id, {
+            ...changes,
+            quantity,
+            quantityRemaining: quantity - soldQuantity,
+          })
+        },
+      )
+    },
+
+    async softDeleteBatchItem(id: number): Promise<void> {
+      await database.transaction(
+        'rw',
+        database.batchItems,
+        database.sales,
+        async () => {
+          const item = requireRecord(
+            await database.batchItems.get(id),
+            'Batch item not found.',
+          )
+          if (item.isDeleted) {
+            return
+          }
+          const activeSales = await database.sales
+            .where('itemId')
+            .equals(id)
+            .filter((sale) => !sale.isDeleted)
+            .count()
+          if (activeSales > 0) {
+            throw new Error(
+              'Delete this item’s sales before deleting the item.',
+            )
+          }
+          await database.batchItems.update(id, { isDeleted: true })
+        },
+      )
+    },
+
+    async listBatchItems(
+      batchId?: number,
+      options: ListOptions = {},
+    ): Promise<BatchItem[]> {
+      const items =
+        batchId === undefined
+          ? await database.batchItems.toArray()
+          : await database.batchItems.where('batchId').equals(batchId).toArray()
+      const activeBatchIds = options.includeDeleted
+        ? null
+        : new Set(
+            await database.batches
+              .filter((batch) => !batch.isDeleted)
+              .primaryKeys(),
+          )
+      return items
+        .filter(
+          (item) =>
+            (options.includeDeleted || !item.isDeleted) &&
+            (activeBatchIds === null || activeBatchIds.has(item.batchId)),
+        )
+        .sort((left, right) => left.name.localeCompare(right.name))
+    },
+
+    async attachPackingListPhoto(
+      batchId: number,
+      filename: string,
+      image: Blob,
+    ): Promise<number> {
+      const batch = requireRecord(
+        await database.batches.get(batchId),
+        'Batch not found.',
+      )
+      if (batch.isDeleted) {
+        throw new Error('Photos cannot be attached to a deleted batch.')
+      }
+      return database.packingListPhotos.add({
+        batchId,
+        filename,
+        image,
+        createdAt: new Date(),
+      })
+    },
+
+    async listPackingListPhotos(batchId: number): Promise<PackingListPhoto[]> {
+      return database.packingListPhotos
+        .where('batchId')
+        .equals(batchId)
+        .reverse()
+        .sortBy('createdAt')
+    },
+
+    async savePackingListMapping(
+      mapping: PackingListColumnMapping,
+    ): Promise<void> {
+      await database.packingListMappings.put({ id: 1, mapping })
+    },
+
+    async getPackingListMapping(): Promise<PackingListColumnMapping> {
+      return (await database.packingListMappings.get(1))?.mapping ?? {}
+    },
+
     async createSale(input: NewSale): Promise<number> {
       validatePositiveQuantity(input.quantity)
       validateMoney(input.unitPrice, 'Unit price')
@@ -198,21 +401,26 @@ export function createRepositories(database: SokoBookDatabase) {
       return database.transaction(
         'rw',
         database.batches,
+        database.batchItems,
         database.sales,
         async () => {
           const batch = requireRecord(
             await database.batches.get(input.batchId),
             'Batch not found.',
           )
-          if (batch.isDeleted) {
-            throw new Error('Sales cannot be recorded for a deleted batch.')
+          const item = requireRecord(
+            await database.batchItems.get(input.itemId),
+            'Batch item not found.',
+          )
+          if (batch.isDeleted || item.isDeleted || item.batchId !== batch.id) {
+            throw new Error('This stock item is no longer available.')
           }
-          if (input.quantity > batch.quantityRemaining) {
+          if (input.quantity > item.quantityRemaining) {
             throw new Error('Sale quantity exceeds stock remaining.')
           }
 
-          await database.batches.update(batch.id, {
-            quantityRemaining: batch.quantityRemaining - input.quantity,
+          await database.batchItems.update(item.id, {
+            quantityRemaining: item.quantityRemaining - input.quantity,
           })
           return database.sales.add({
             ...input,
@@ -227,6 +435,7 @@ export function createRepositories(database: SokoBookDatabase) {
       await database.transaction(
         'rw',
         database.batches,
+        database.batchItems,
         database.sales,
         async () => {
           const sale = requireRecord(
@@ -241,37 +450,41 @@ export function createRepositories(database: SokoBookDatabase) {
           validatePositiveQuantity(updatedSale.quantity)
           validateMoney(updatedSale.unitPrice, 'Unit price')
 
-          const originalBatch = requireRecord(
-            await database.batches.get(sale.batchId),
-            'The sale’s batch no longer exists.',
+          const originalItem = requireRecord(
+            await database.batchItems.get(sale.itemId),
+            'The sale’s stock item no longer exists.',
           )
-          const newBatch =
-            updatedSale.batchId === sale.batchId
-              ? originalBatch
-              : requireRecord(
-                  await database.batches.get(updatedSale.batchId),
-                  'Batch not found.',
-                )
-          if (newBatch.isDeleted) {
-            throw new Error('Sales cannot be recorded for a deleted batch.')
+          const newItem = requireRecord(
+            await database.batchItems.get(updatedSale.itemId),
+            'Batch item not found.',
+          )
+          const newBatch = requireRecord(
+            await database.batches.get(newItem.batchId),
+            'Batch not found.',
+          )
+          if (
+            originalItem.isDeleted ||
+            newItem.isDeleted ||
+            newBatch.isDeleted ||
+            updatedSale.batchId !== newItem.batchId
+          ) {
+            throw new Error('This stock item is no longer available.')
           }
 
-          const availableInNewBatch =
-            newBatch.quantityRemaining +
-            (newBatch.id === originalBatch.id ? sale.quantity : 0)
-          if (updatedSale.quantity > availableInNewBatch) {
+          const availableInNewItem =
+            newItem.quantityRemaining +
+            (newItem.id === originalItem.id ? sale.quantity : 0)
+          if (updatedSale.quantity > availableInNewItem) {
             throw new Error('Sale quantity exceeds stock remaining.')
           }
 
-          if (newBatch.id !== originalBatch.id) {
-            // Restore the original stock before deducting from the new batch.
-            await database.batches.update(originalBatch.id, {
-              quantityRemaining:
-                originalBatch.quantityRemaining + sale.quantity,
+          if (newItem.id !== originalItem.id) {
+            await database.batchItems.update(originalItem.id, {
+              quantityRemaining: originalItem.quantityRemaining + sale.quantity,
             })
           }
-          await database.batches.update(newBatch.id, {
-            quantityRemaining: availableInNewBatch - updatedSale.quantity,
+          await database.batchItems.update(newItem.id, {
+            quantityRemaining: availableInNewItem - updatedSale.quantity,
           })
           await database.sales.update(id, {
             ...changes,
@@ -284,7 +497,7 @@ export function createRepositories(database: SokoBookDatabase) {
     async softDeleteSale(id: number): Promise<void> {
       await database.transaction(
         'rw',
-        database.batches,
+        database.batchItems,
         database.sales,
         async () => {
           const sale = requireRecord(
@@ -294,12 +507,12 @@ export function createRepositories(database: SokoBookDatabase) {
           if (sale.isDeleted) {
             return
           }
-          const batch = requireRecord(
-            await database.batches.get(sale.batchId),
-            'The sale’s batch no longer exists.',
+          const item = requireRecord(
+            await database.batchItems.get(sale.itemId),
+            'The sale’s stock item no longer exists.',
           )
-          await database.batches.update(batch.id, {
-            quantityRemaining: batch.quantityRemaining + sale.quantity,
+          await database.batchItems.update(item.id, {
+            quantityRemaining: item.quantityRemaining + sale.quantity,
           })
           await database.sales.update(id, { isDeleted: true })
         },
@@ -393,6 +606,15 @@ export const {
   updateBatch,
   softDeleteBatch,
   listBatches,
+  createBatchItem,
+  createBatchItems,
+  updateBatchItem,
+  softDeleteBatchItem,
+  listBatchItems,
+  attachPackingListPhoto,
+  listPackingListPhotos,
+  savePackingListMapping,
+  getPackingListMapping,
   createSale,
   updateSale,
   softDeleteSale,
@@ -411,4 +633,11 @@ export const {
   listSettings,
 } = repositories
 
-export type { Batch, Expense, OwnerWithdrawal, Sale, Settings } from './types'
+export type {
+  Batch,
+  BatchItem,
+  Expense,
+  OwnerWithdrawal,
+  Sale,
+  Settings,
+} from './types'

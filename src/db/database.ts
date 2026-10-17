@@ -1,17 +1,34 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Batch, Expense, OwnerWithdrawal, Sale, Settings } from './types'
+import type {
+  Batch,
+  BatchItem,
+  Expense,
+  OwnerWithdrawal,
+  PackingListColumnMapping,
+  PackingListPhoto,
+  Sale,
+  Settings,
+} from './types'
 
 interface StoredSettings extends Settings {
   id: 1
   isDeleted: boolean
 }
 
+interface StoredPackingListMapping {
+  id: 1
+  mapping: PackingListColumnMapping
+}
+
 export class SokoBookDatabase extends Dexie {
   batches!: EntityTable<Batch, 'id'>
+  batchItems!: EntityTable<BatchItem, 'id'>
   sales!: EntityTable<Sale, 'id'>
   expenses!: EntityTable<Expense, 'id'>
   ownerWithdrawals!: EntityTable<OwnerWithdrawal, 'id'>
   settings!: EntityTable<StoredSettings, 'id'>
+  packingListPhotos!: EntityTable<PackingListPhoto, 'id'>
+  packingListMappings!: EntityTable<StoredPackingListMapping, 'id'>
 
   constructor(name = 'soko-book') {
     super(name)
@@ -28,6 +45,72 @@ export class SokoBookDatabase extends Dexie {
       expenses: '++id, date, category, isDeleted',
       ownerWithdrawals: '++id, date, isDeleted',
       settings: 'id, isDeleted',
+      stock: '++id',
+      money: '++id',
+    })
+
+    this.version(3)
+      .stores({
+        batches: '++id, isDeleted, buyDate',
+        batchItems: '++id, batchId, isDeleted',
+        sales: '++id, date, batchId, itemId, isDeleted',
+        expenses: '++id, date, category, isDeleted',
+        ownerWithdrawals: '++id, date, isDeleted',
+        settings: 'id, isDeleted',
+        stock: '++id',
+        money: '++id',
+      })
+      .upgrade(async (transaction) => {
+        const batches = await transaction.table('batches').toArray()
+        const sales = transaction.table('sales')
+        const items = transaction.table('batchItems')
+
+        for (const batch of batches) {
+          const quantity =
+            typeof batch.quantity === 'number' && batch.quantity > 0
+              ? batch.quantity
+              : 1
+          const quantityRemaining =
+            typeof batch.quantityRemaining === 'number'
+              ? Math.max(0, Math.min(quantity, batch.quantityRemaining))
+              : quantity
+          const buyingPrice =
+            typeof batch.costTotal === 'number' && quantity > 0
+              ? batch.costTotal / quantity
+              : 0
+          const itemId = await items.add({
+            batchId: batch.id,
+            name: 'Whole bale',
+            category:
+              typeof batch.category === 'string' ? batch.category : 'other',
+            quantity,
+            quantityRemaining,
+            buyingPrice,
+            sellingPrice:
+              typeof batch.sellingPricePerUnit === 'number'
+                ? batch.sellingPricePerUnit
+                : 0,
+            isDeleted: Boolean(batch.isDeleted),
+          })
+
+          await sales.where('batchId').equals(batch.id).modify({ itemId })
+          delete batch.category
+          delete batch.quantity
+          delete batch.quantityRemaining
+          delete batch.sellingPricePerUnit
+          await transaction.table('batches').put(batch)
+        }
+      })
+
+    this.version(4).stores({
+      batches: '++id, isDeleted, buyDate',
+      batchItems: '++id, batchId, isDeleted',
+      sales: '++id, date, batchId, itemId, isDeleted',
+      expenses: '++id, date, category, isDeleted',
+      ownerWithdrawals: '++id, date, isDeleted',
+      settings: 'id, isDeleted',
+      packingListPhotos: '++id, batchId, createdAt',
+      packingListMappings: 'id',
       stock: '++id',
       money: '++id',
     })

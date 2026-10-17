@@ -1,7 +1,11 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { FeaturePlaceholder } from './components/FeaturePlaceholder'
 import { HomePage } from './components/HomePage'
 import { MoneyPage } from './features/money/MoneyPage'
 import { SalesPage } from './features/sales/SalesPage'
+import { BatchDetailPage } from './features/stock/BatchDetailPage'
+import { GeneralStockPage } from './features/stock/GeneralStockPage'
+import { PackingListPage } from './features/stock/PackingListPage'
 import { StockPage } from './features/stock/StockPage'
 
 const navigation = [
@@ -9,6 +13,7 @@ const navigation = [
   { to: '/sales', label: 'Sell' },
   { to: '/stock', label: 'Stock' },
   { to: '/money', label: 'Money' },
+  { to: '/more', label: 'More' },
 ]
 
 export default function App() {
@@ -34,14 +39,29 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/sales" element={<SalesPage />} />
             <Route path="/stock" element={<StockPage />} />
+            <Route path="/stock/general" element={<GeneralStockPage />} />
+            <Route path="/stock/:batchId" element={<BatchDetailPage />} />
+            <Route
+              path="/stock/:batchId/packing-list"
+              element={<PackingListPage />}
+            />
             <Route path="/money" element={<MoneyPage />} />
+            <Route
+              path="/more"
+              element={
+                <FeaturePlaceholder
+                  title="More"
+                  description="Settings and other tools will be available here."
+                />
+              }
+            />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </main>
 
         <nav
           aria-label="Main navigation"
-          className="fixed inset-x-0 bottom-0 mx-auto grid max-w-lg grid-cols-4 border-t border-[#dfe7df] bg-white px-2 pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 mx-auto grid max-w-lg grid-cols-5 border-t border-[#dfe7df] bg-white px-2 pb-[env(safe-area-inset-bottom)]"
         >
           {navigation.map(({ to, label }) => (
             <NavLink
