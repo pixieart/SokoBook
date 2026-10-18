@@ -18,6 +18,10 @@ body {
   margin: 0;
 }
 
+html.large-text {
+  font-size: 1.125rem;
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;

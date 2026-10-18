@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useAppPreferences } from './appPreferencesContext'
+
+export function SettingsPage() {
+  const { t } = useTranslation()
+  const { language, largerText, error, setLanguage, setLargerText } =
+    useAppPreferences()
+  const [saving, setSaving] = useState(false)
+
+  async function update(action: () => Promise<void>) {
+    setSaving(true)
+    try {
+      await action()
+    } catch {
+      // The preferences provider displays the save error.
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section className="space-y-5">
+      <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+      {error && (
+        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+          {t('settings.saveError')}
+        </p>
+      )}
+      <section className="space-y-3 rounded-2xl bg-white p-4">
+        <h2 className="text-lg font-bold">{t('settings.language')}</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            aria-pressed={language === 'en'}
+            disabled={saving}
+            onClick={() => void update(() => setLanguage('en'))}
+            className={`min-h-12 rounded-xl border-2 font-semibold ${
+              language === 'en'
+                ? 'border-[#087f4b] bg-[#e5f2eb] text-[#087f4b]'
+                : 'border-[#d5dfd7]'
+            }`}
+          >
+            {t('language.english')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={language === 'sw'}
+            disabled={saving}
+            onClick={() => void update(() => setLanguage('sw'))}
+            className={`min-h-12 rounded-xl border-2 font-semibold ${
+              language === 'sw'
+                ? 'border-[#087f4b] bg-[#e5f2eb] text-[#087f4b]'
+                : 'border-[#d5dfd7]'
+            }`}
+          >
+            {t('language.swahili')}
+          </button>
+        </div>
+      </section>
+      <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4">
+        <input
+          type="checkbox"
+          checked={largerText}
+          disabled={saving}
+          onChange={(event) =>
+            void update(() => setLargerText(event.target.checked))
+          }
+          className="size-6 accent-[#087f4b]"
+        />
+        <span>
+          <span className="block font-semibold">{t('settings.largeText')}</span>
+          <span className="block text-sm text-[#5d6e62]">
+            {t('settings.largeTextHelp')}
+          </span>
+        </span>
+      </label>
+    </section>
+  )
+}

@@ -14,6 +14,7 @@ export type BatchUnit = 'bale' | 'piece' | 'bundle'
 export interface BatchItem {
   id: number
   batchId: number
+  code?: string
   name: string
   category: string
   quantity: number
@@ -22,6 +23,9 @@ export interface BatchItem {
   sellingPrice: number
   marketPrice?: number
   restockLevel?: number
+  supplierKey?: string
+  supplierCode?: string
+  supplierSection?: string
   isDeleted: boolean
 }
 
@@ -49,10 +53,59 @@ export type PackingListColumn =
   | 'buyingPrice'
   | 'sellingPrice'
   | 'marketPrice'
+  | 'code'
+  | 'section'
+  | 'amount'
 
 export type PackingListColumnMapping = Partial<
   Record<PackingListColumn, string>
 >
+
+export type DeliveryQuantityUnit = 'bale' | 'piece' | 'bundle'
+export type IncomingDeliveryStatus = 'pending' | 'received'
+
+export interface IncomingDelivery {
+  id: number
+  supplier: string
+  supplierKey: string
+  reference: string
+  date: Date
+  quantityUnit: DeliveryQuantityUnit
+  totalCost?: number
+  extraCosts: number
+  containerNumber?: string
+  sealNumber?: string
+  fileName: string
+  originalFile: Blob
+  fingerprint: string
+  duplicateImport: boolean
+  status: IncomingDeliveryStatus
+  isDeleted: boolean
+}
+
+export interface IncomingDeliveryItem {
+  id: number
+  deliveryId: number
+  code?: string
+  section: string
+  name: string
+  hasDescription?: boolean
+  category: string
+  listedQuantity: number
+  buyingPrice: number
+  sellingPrice?: number
+  listedAmount?: number
+  receivedQuantity?: number
+  piecesPerUnit?: number
+  matchedItemId?: number
+}
+
+export interface SupplierImportPreferences {
+  supplierKey: string
+  supplier: string
+  mapping: PackingListColumnMapping
+  itemNames: Record<string, string>
+}
 
 export type NewBatch = Omit<Batch, 'id' | 'isDeleted'> & {
   items?: BatchItemInput[]
@@ -68,6 +121,9 @@ export interface Sale {
   batchId: number
   itemId: number
   quantity: number
+  listPrice: number
+  buyingPriceAtSale: number
+  categoryAtSale: string
   unitPrice: number
   total: number
   paymentMethod: PaymentMethod
@@ -76,8 +132,37 @@ export interface Sale {
   isDeleted: boolean
 }
 
-export type NewSale = Omit<Sale, 'id' | 'isDeleted' | 'total'>
-export type SaleChanges = Partial<Omit<Sale, 'id' | 'isDeleted' | 'total'>>
+export type NewSale = Omit<
+  Sale,
+  | 'id'
+  | 'isDeleted'
+  | 'total'
+  | 'listPrice'
+  | 'buyingPriceAtSale'
+  | 'categoryAtSale'
+>
+export type SaleChanges = Partial<
+  Omit<
+    Sale,
+    | 'id'
+    | 'isDeleted'
+    | 'total'
+    | 'listPrice'
+    | 'buyingPriceAtSale'
+    | 'categoryAtSale'
+  >
+>
+
+export type RestockOrderStatus = 'ordered' | 'received'
+
+export interface RestockOrder {
+  id: number
+  itemId: number
+  suggestedQuantity: number
+  status: RestockOrderStatus
+  orderedAt: Date
+  receivedAt?: Date
+}
 
 export type ExpenseCategory = 'transport' | 'rent' | 'wages' | 'stall' | 'other'
 
@@ -100,6 +185,7 @@ export interface OwnerWithdrawal {
 
 export interface Settings {
   language: 'en' | 'sw'
+  largerText?: boolean
   weeklyPayYourself?: number
   /** Store a hash, never a plaintext PIN. */
   pin?: string

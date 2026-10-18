@@ -19,11 +19,29 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           {
+            src: '/soko-book-logo-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+          },
+          {
             src: '/soko-book-logo.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/soko-book-logo.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
+      },
+      workbox: {
+        cleanupOutdatedCaches: true,
+        navigateFallback: '/index.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        clientsClaim: true,
       },
     }),
   ],

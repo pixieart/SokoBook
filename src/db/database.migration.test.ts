@@ -3,7 +3,7 @@ import Dexie from 'dexie'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SokoBookDatabase } from './database'
 
-describe('version 3 database migration', () => {
+describe('item-level and incoming-delivery database migrations', () => {
   let legacyDatabase: Dexie | undefined
   let upgradedDatabase: SokoBookDatabase | undefined
   let databaseName = ''
@@ -113,8 +113,13 @@ describe('version 3 database migration', () => {
       batchId,
       itemId: item.id,
       quantity: 3,
+      listPrice: 1800,
+      buyingPriceAtSale: 1200,
+      categoryAtSale: 'Jeans',
       total: 5400,
     })
+    expect(await upgradedDatabase.incomingDeliveries.count()).toBe(0)
+    expect(await upgradedDatabase.incomingDeliveryItems.count()).toBe(0)
     expect(await upgradedDatabase.expenses.count()).toBe(1)
     expect(await upgradedDatabase.ownerWithdrawals.get(1)).toMatchObject({
       amount: 500,

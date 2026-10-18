@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 export interface ManualPackingRow {
   key: string
   name: string
@@ -25,18 +27,18 @@ interface PackingListManualEntryProps {
 
 const fields: {
   key: keyof Omit<ManualPackingRow, 'key'>
-  label: string
+  translationKey: string
   type: 'text' | 'number'
 }[] = [
-  { key: 'name', label: 'Item name', type: 'text' },
-  { key: 'category', label: 'Category', type: 'text' },
-  { key: 'quantity', label: 'Quantity', type: 'number' },
-  { key: 'buyingPrice', label: 'BP each (KES)', type: 'number' },
-  { key: 'sellingPrice', label: 'SP each (KES)', type: 'number' },
-  { key: 'marketPrice', label: 'Market price (optional)', type: 'number' },
+  { key: 'name', translationKey: 'name', type: 'text' },
+  { key: 'category', translationKey: 'category', type: 'text' },
+  { key: 'quantity', translationKey: 'quantity', type: 'number' },
+  { key: 'buyingPrice', translationKey: 'bpEach', type: 'number' },
+  { key: 'sellingPrice', translationKey: 'spEach', type: 'number' },
+  { key: 'marketPrice', translationKey: 'marketPrice', type: 'number' },
   {
     key: 'restockLevel',
-    label: 'Low stock alert at (optional)',
+    translationKey: 'restockLevel',
     type: 'number',
   },
 ]
@@ -50,15 +52,14 @@ export function PackingListManualEntry({
   onRemove,
   onSave,
 }: PackingListManualEntryProps) {
+  const { t } = useTranslation()
   return (
     <section className="space-y-4" aria-labelledby="manual-entry-heading">
       <div>
         <h2 id="manual-entry-heading" className="text-xl font-bold">
-          Add items by hand
+          {t('packing.addHand')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">
-          Add one clothing type per row.
-        </p>
+        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.addHelp')}</p>
       </div>
 
       {rows.map((row, index) => (
@@ -67,29 +68,31 @@ export function PackingListManualEntry({
           className="space-y-3 rounded-2xl border border-[#dfe7df] bg-white p-4"
         >
           <div className="flex items-center justify-between">
-            <legend className="font-semibold">Item {index + 1}</legend>
+            <legend className="font-semibold">
+              {t('packing.item', { number: index + 1 })}
+            </legend>
             <div className="flex gap-1">
               <button
                 type="button"
                 onClick={() => onDuplicate(row.key)}
                 className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#087f4b]"
               >
-                Duplicate
+                {t('packing.duplicate')}
               </button>
               {rows.length > 1 && (
                 <button
                   type="button"
                   onClick={() => onRemove(row.key)}
-                  aria-label={`Remove item ${index + 1}`}
+                  aria-label={t('packing.removeItem', { number: index + 1 })}
                   className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#8a3d00]"
                 >
-                  Remove
+                  {t('packing.remove')}
                 </button>
               )}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {fields.map(({ key, label, type }) => (
+            {fields.map(({ key, translationKey, type }) => (
               <label
                 key={key}
                 className={
@@ -98,7 +101,7 @@ export function PackingListManualEntry({
                     : 'text-sm font-medium text-[#5d6e62]'
                 }
               >
-                {label}
+                {t(`packing.${translationKey}`)}
                 <input
                   type={type}
                   min={type === 'number' ? '0' : undefined}
@@ -121,7 +124,7 @@ export function PackingListManualEntry({
         onClick={onAdd}
         className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
       >
-        + Add another item
+        {t('packing.addAnother')}
       </button>
       <button
         type="button"
@@ -129,7 +132,7 @@ export function PackingListManualEntry({
         onClick={onSave}
         className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
       >
-        {isSaving ? 'Saving items…' : 'Save packing list'}
+        {isSaving ? t('packing.saving') : t('packing.save')}
       </button>
     </section>
   )

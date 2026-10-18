@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BatchItem, BatchItemInput } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
 
@@ -36,6 +37,7 @@ export function PackingListItems({
   onSave,
   onDelete,
 }: PackingListItemsProps) {
+  const { t } = useTranslation()
   const [editingId, setEditingId] = useState<number | null>(null)
   const [draft, setDraft] = useState<ItemDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -57,11 +59,11 @@ export function PackingListItems({
       draft.restockLevel.trim() === '' ? undefined : Number(draft.restockLevel)
 
     if (!draft.name.trim() || !draft.category.trim()) {
-      setError('Enter an item name and category.')
+      setError(t('packing.editInvalidName'))
       return
     }
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      setError('Quantity must be above zero.')
+      setError(t('packing.editInvalidQuantity'))
       return
     }
     if (
@@ -70,25 +72,25 @@ export function PackingListItems({
       !Number.isFinite(sellingPrice) ||
       sellingPrice < 0
     ) {
-      setError('Enter a valid BP and SP.')
+      setError(t('packing.editInvalidPrices'))
       return
     }
     if (sellingPrice < buyingPrice) {
-      setError('SP cannot be below BP.')
+      setError(t('packing.editBelowCost'))
       return
     }
     if (
       marketPrice !== undefined &&
       (!Number.isFinite(marketPrice) || marketPrice < 0)
     ) {
-      setError('Enter a valid market price.')
+      setError(t('packing.editInvalidMarket'))
       return
     }
     if (
       restockLevel !== undefined &&
       (!Number.isFinite(restockLevel) || restockLevel < 0)
     ) {
-      setError('Enter a valid restock level.')
+      setError(t('packing.editInvalidRestock'))
       return
     }
 
@@ -107,22 +109,14 @@ export function PackingListItems({
       setEditingId(null)
       setDraft(null)
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Could not save this item. Please try again.',
-      )
+      setError(cause instanceof Error ? cause.message : t('packing.saveError'))
     } finally {
       setIsSaving(false)
     }
   }
 
   async function remove(item: BatchItem) {
-    if (
-      !window.confirm(
-        `Remove ${item.name} from this packing list? The item will be kept in deleted records.`,
-      )
-    ) {
+    if (!window.confirm(t('packing.confirmRemove', { name: item.name }))) {
       return
     }
     setError(null)
@@ -130,9 +124,7 @@ export function PackingListItems({
       await onDelete(item.id)
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Could not remove this item. Please try again.',
+        cause instanceof Error ? cause.message : t('packing.removeError'),
       )
     }
   }
@@ -140,8 +132,11 @@ export function PackingListItems({
   return (
     <section className="space-y-3" aria-labelledby="saved-items-heading">
       <h2 id="saved-items-heading" className="text-xl font-bold">
-        Items in this batch
+        {t('packing.savedItems')}
       </h2>
+      {items.length === 0 && (
+        <p className="text-sm text-[#5d6e62]">{t('packing.noSaved')}</p>
+      )}
       {error && (
         <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
           {error}
@@ -155,13 +150,13 @@ export function PackingListItems({
                 <div className="grid grid-cols-2 gap-3">
                   {(
                     [
-                      ['name', 'Item name', 'text'],
-                      ['category', 'Category', 'text'],
-                      ['quantity', 'Quantity', 'number'],
-                      ['buyingPrice', 'BP each (KES)', 'number'],
-                      ['sellingPrice', 'SP each (KES)', 'number'],
-                      ['marketPrice', 'Market price', 'number'],
-                      ['restockLevel', 'Low stock alert at', 'number'],
+                      ['name', 'column.name', 'text'],
+                      ['category', 'column.category', 'text'],
+                      ['quantity', 'column.quantity', 'number'],
+                      ['buyingPrice', 'bpEach', 'number'],
+                      ['sellingPrice', 'spEach', 'number'],
+                      ['marketPrice', 'marketPrice', 'number'],
+                      ['restockLevel', 'restockLevel', 'number'],
                     ] as const
                   ).map(([field, label, type]) => (
                     <label
@@ -172,7 +167,7 @@ export function PackingListItems({
                           : 'text-sm font-medium text-[#5d6e62]'
                       }
                     >
-                      {label}
+                      {t(`packing.${label}`)}
                       <input
                         type={type}
                         min={type === 'number' ? '0' : undefined}
@@ -193,7 +188,7 @@ export function PackingListItems({
                     onClick={() => void save(item.id)}
                     className="min-h-12 flex-1 rounded-xl bg-[#087f4b] px-3 font-semibold text-white disabled:opacity-50"
                   >
-                    {isSaving ? 'Saving…' : 'Save changes'}
+                    {isSaving ? t('packing.saving') : t('packing.saveChanges')}
                   </button>
                   <button
                     type="button"
@@ -205,7 +200,7 @@ export function PackingListItems({
                     }}
                     className="min-h-12 rounded-xl border border-[#d5dfd7] px-3 font-semibold"
                   >
-                    Cancel
+                    {t('packing.cancel')}
                   </button>
                 </div>
               </div>
@@ -215,11 +210,11 @@ export function PackingListItems({
                   <p className="truncate font-semibold">{item.name}</p>
                   <p className="text-sm text-[#5d6e62]">
                     {item.category} · {item.quantityRemaining}/{item.quantity}{' '}
-                    left
+                    {t('packing.left')}
                   </p>
                   {item.marketPrice !== undefined && (
                     <p className="text-xs text-[#5d6e62]">
-                      Market price {formatKes(item.marketPrice)}
+                      {t('packing.marketPrice')} {formatKes(item.marketPrice)}
                     </p>
                   )}
                 </div>
@@ -241,14 +236,14 @@ export function PackingListItems({
                   }}
                   className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#087f4b]"
                 >
-                  Edit
+                  {t('packing.edit')}
                 </button>
                 <button
                   type="button"
                   onClick={() => void remove(item)}
                   className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#8a3d00]"
                 >
-                  Remove
+                  {t('packing.remove')}
                 </button>
               </div>
             )}

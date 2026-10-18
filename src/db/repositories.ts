@@ -6,6 +6,8 @@ import type {
   BatchItem,
   BatchItemChanges,
   BatchItemInput,
+  IncomingDelivery,
+  IncomingDeliveryItem,
   Expense,
   ExpenseChanges,
   NewBatch,
@@ -14,15 +16,35 @@ import type {
   NewSale,
   OwnerWithdrawal,
   OwnerWithdrawalChanges,
+  RestockOrder,
   PackingListColumnMapping,
   PackingListPhoto,
   Sale,
   SaleChanges,
   Settings,
+  SupplierImportPreferences,
 } from './types'
 
 interface ListOptions {
   includeDeleted?: boolean
+}
+
+export type NewRestockOrder = Pick<RestockOrder, 'itemId' | 'suggestedQuantity'>
+
+export type NewIncomingDelivery = Omit<
+  IncomingDelivery,
+  'id' | 'status' | 'isDeleted' | 'duplicateImport'
+> & {
+  rows: Omit<IncomingDeliveryItem, 'id' | 'deliveryId'>[]
+  confirmDuplicate?: boolean
+}
+
+export interface ReceivedDeliveryItemInput {
+  id: number
+  receivedQuantity: number
+  sellingPrice: number
+  piecesPerUnit?: number
+  matchedItemId?: number
 }
 
 type SoftDeletable = { id: number; date: Date; isDeleted: boolean }
@@ -123,7 +145,13 @@ function makeItemRecord(
   input: BatchItemInput,
 ): Omit<BatchItem, 'id'> {
   const quantityRemaining = validateBatchItem(input)
-  return { ...input, batchId, quantityRemaining, isDeleted: false }
+  return {
+    ...input,
+    ...(input.code ? { code: input.code.trim().toLocaleUpperCase() } : {}),
+    batchId,
+    quantityRemaining,
+    isDeleted: false,
+  }
 }
 
 export function createRepositories(database: SokoBookDatabase) {
@@ -297,6 +325,9 @@ export function createRepositories(database: SokoBookDatabase) {
           })
           await database.batchItems.update(id, {
             ...changes,
+            ...(changes.code !== undefined
+              ? { code: changes.code.trim().toLocaleUpperCase() }
+              : {}),
             quantity,
             quantityRemaining: quantity - soldQuantity,
           })
@@ -394,6 +425,280 @@ export function createRepositories(database: SokoBookDatabase) {
       return (await database.packingListMappings.get(1))?.mapping ?? {}
     },
 
+    async saveSupplierImportPreferences(
+      preferences: SupplierImportPreferences,
+    ): Promise<void> {
+      const supplierKey = preferences.supplierKey.trim().toLocaleLowerCase()
+      if (!supplierKey) {
+        throw new Error('Enter the supplier name before saving preferences.')
+      }
+      await database.supplierImportPreferences.put({
+        ...preferences,
+        supplierKey,
+        id: supplierKey,
+      })
+    },
+
+    async getSupplierImportPreferences(
+      supplier: string,
+    ): Promise<SupplierImportPreferences | undefined> {
+      const supplierKey = supplier.trim().toLocaleLowerCase()
+      if (!supplierKey) return undefined
+      const preferences =
+        await database.supplierImportPreferences.get(supplierKey)
+      if (!preferences) return undefined
+      return {
+        supplierKey: preferences.supplierKey,
+        supplier: preferences.supplier,
+        mapping: preferences.mapping,
+        itemNames: preferences.itemNames,
+      }
+    },
+
+    async createIncomingDelivery(input: NewIncomingDelivery): Promise<number> {
+      if (!input.supplier.trim()) {
+        throw new Error('Enter the supplier name.')
+      }
+      if (!input.reference.trim()) {
+        throw new Error('Enter a delivery reference.')
+      }
+      if (!input.fingerprint) {
+        throw new Error('This file could not be checked for duplicates.')
+      }
+      if (input.rows.length === 0) {
+        throw new Error('This delivery has no item rows to save.')
+      }
+      const { rows, confirmDuplicate = false, ...delivery } = input
+      return database.transaction(
+        'rw',
+        database.incomingDeliveries,
+        database.incomingDeliveryItems,
+        async () => {
+          const existingFile = await database.incomingDeliveries
+            .where('fingerprint')
+            .equals(input.fingerprint)
+            .filter((record) => !record.isDeleted)
+            .first()
+          if (existingFile && !confirmDuplicate) {
+            throw new Error(
+              'This file was already imported. Confirm if you still want to save it again.',
+            )
+          }
+          const deliveryId = await database.incomingDeliveries.add({
+            ...delivery,
+            supplierKey: delivery.supplier.trim().toLocaleLowerCase(),
+            reference: delivery.reference.trim(),
+            duplicateImport: Boolean(existingFile && confirmDuplicate),
+            status: 'pending',
+            isDeleted: false,
+          })
+          await database.incomingDeliveryItems.bulkAdd(
+            rows.map((row) => ({
+              ...row,
+              deliveryId,
+            })),
+          )
+          return deliveryId
+        },
+      )
+    },
+
+    async listIncomingDeliveries(
+      options: ListOptions = {},
+    ): Promise<IncomingDelivery[]> {
+      return database.incomingDeliveries
+        .toArray()
+        .then((deliveries) =>
+          deliveries
+            .filter((delivery) => options.includeDeleted || !delivery.isDeleted)
+            .sort((left, right) => right.date.getTime() - left.date.getTime()),
+        )
+    },
+
+    async getIncomingDelivery(
+      id: number,
+    ): Promise<IncomingDelivery | undefined> {
+      return database.incomingDeliveries.get(id)
+    },
+
+    async listIncomingDeliveryItems(
+      deliveryId: number,
+    ): Promise<IncomingDeliveryItem[]> {
+      return database.incomingDeliveryItems
+        .where('deliveryId')
+        .equals(deliveryId)
+        .toArray()
+    },
+
+    async receiveIncomingDelivery(
+      id: number,
+      receivedRows: ReceivedDeliveryItemInput[],
+    ): Promise<number> {
+      return database.transaction(
+        'rw',
+        database.incomingDeliveries,
+        database.incomingDeliveryItems,
+        database.restockOrders,
+        database.batches,
+        database.batchItems,
+        async () => {
+          const delivery = requireRecord(
+            await database.incomingDeliveries.get(id),
+            'Incoming delivery not found.',
+          )
+          if (delivery.isDeleted || delivery.status !== 'pending') {
+            throw new Error('This delivery has already been received.')
+          }
+          const listedRows = await database.incomingDeliveryItems
+            .where('deliveryId')
+            .equals(id)
+            .toArray()
+          if (listedRows.length !== receivedRows.length) {
+            throw new Error('Check every delivery item before receiving.')
+          }
+          const receivedById = new Map(receivedRows.map((row) => [row.id, row]))
+          const batchId = await database.batches.add({
+            name: delivery.reference,
+            supplier: delivery.supplier,
+            buyDate: delivery.date,
+            costTotal: delivery.totalCost,
+            notes: [
+              delivery.containerNumber
+                ? `Container: ${delivery.containerNumber}`
+                : '',
+              delivery.sealNumber ? `Seal: ${delivery.sealNumber}` : '',
+              `Delivery ID: ${delivery.id}`,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            unit: delivery.quantityUnit,
+            isDeleted: false,
+          })
+
+          for (const listedRow of listedRows) {
+            const received = receivedById.get(listedRow.id)
+            if (!received) {
+              throw new Error('A delivery item is missing its received count.')
+            }
+            validateMoney(received.receivedQuantity, 'Received quantity')
+            if (
+              !Number.isInteger(received.receivedQuantity) ||
+              !Number.isFinite(received.receivedQuantity)
+            ) {
+              throw new Error('Received quantity must be a whole number.')
+            }
+            validateMoney(received.sellingPrice, 'Selling price')
+            const unitMultiplier =
+              delivery.quantityUnit === 'bale' ? received.piecesPerUnit : 1
+            if (
+              unitMultiplier === undefined ||
+              !Number.isInteger(unitMultiplier) ||
+              unitMultiplier <= 0
+            ) {
+              throw new Error('Enter pieces per bale before receiving.')
+            }
+            const stockQuantity = received.receivedQuantity * unitMultiplier
+            const buyingPricePerStockUnit =
+              listedRow.buyingPrice / unitMultiplier
+            if (
+              stockQuantity > 0 &&
+              received.sellingPrice < buyingPricePerStockUnit
+            ) {
+              throw new Error('Selling price must be at least BP per piece.')
+            }
+            const matchedItemId =
+              received.matchedItemId ?? listedRow.matchedItemId
+
+            if (matchedItemId !== undefined) {
+              const existingItem = requireRecord(
+                await database.batchItems.get(matchedItemId),
+                'The matched stock item no longer exists.',
+              )
+              if (existingItem.isDeleted) {
+                throw new Error('The matched stock item was deleted.')
+              }
+              if (stockQuantity > 0) {
+                await database.batchItems.update(matchedItemId, {
+                  quantity: existingItem.quantity + stockQuantity,
+                  quantityRemaining:
+                    existingItem.quantityRemaining + stockQuantity,
+                  buyingPrice: buyingPricePerStockUnit,
+                  sellingPrice: received.sellingPrice,
+                  ...(listedRow.code
+                    ? { code: listedRow.code.trim().toLocaleUpperCase() }
+                    : {}),
+                  name:
+                    listedRow.hasDescription === false
+                      ? existingItem.name
+                      : listedRow.name,
+                  category: listedRow.category,
+                  supplierKey: delivery.supplierKey,
+                  ...(listedRow.code
+                    ? {
+                        supplierCode: listedRow.code.trim().toLocaleUpperCase(),
+                      }
+                    : {}),
+                  supplierSection: listedRow.section,
+                })
+              }
+              const openOrders = await database.restockOrders
+                .where('itemId')
+                .equals(matchedItemId)
+                .filter((order) => order.status === 'ordered')
+                .toArray()
+              await Promise.all(
+                openOrders.map((order) =>
+                  database.restockOrders.update(order.id, {
+                    status: 'received',
+                    receivedAt: delivery.date,
+                  }),
+                ),
+              )
+            } else if (stockQuantity > 0) {
+              await database.batchItems.add({
+                batchId,
+                ...(listedRow.code
+                  ? { code: listedRow.code.trim().toLocaleUpperCase() }
+                  : {}),
+                name: listedRow.name,
+                category: listedRow.category,
+                quantity: stockQuantity,
+                quantityRemaining: stockQuantity,
+                buyingPrice: buyingPricePerStockUnit,
+                sellingPrice: received.sellingPrice,
+                supplierKey: delivery.supplierKey,
+                ...(listedRow.code
+                  ? {
+                      supplierCode: listedRow.code.trim().toLocaleUpperCase(),
+                    }
+                  : {}),
+                supplierSection: listedRow.section,
+                isDeleted: false,
+              })
+            }
+            await database.incomingDeliveryItems.update(listedRow.id, {
+              receivedQuantity: received.receivedQuantity,
+              sellingPrice: received.sellingPrice,
+              piecesPerUnit:
+                delivery.quantityUnit === 'bale' ? unitMultiplier : undefined,
+              matchedItemId,
+            })
+          }
+
+          // Record the cost of what arrived, not the full quantity on the list.
+          const receivedCost =
+            delivery.extraCosts +
+            listedRows.reduce((sum, row) => {
+              const received = receivedById.get(row.id)
+              return sum + (received?.receivedQuantity ?? 0) * row.buyingPrice
+            }, 0)
+          await database.batches.update(batchId, { costTotal: receivedCost })
+          await database.incomingDeliveries.update(id, { status: 'received' })
+          return batchId
+        },
+      )
+    },
+
     async createSale(input: NewSale): Promise<number> {
       validatePositiveQuantity(input.quantity)
       validateMoney(input.unitPrice, 'Unit price')
@@ -424,6 +729,9 @@ export function createRepositories(database: SokoBookDatabase) {
           })
           return database.sales.add({
             ...input,
+            listPrice: item.sellingPrice,
+            buyingPriceAtSale: item.buyingPrice,
+            categoryAtSale: item.category,
             total: getSaleTotal(input.quantity, input.unitPrice),
             isDeleted: false,
           })
@@ -488,6 +796,18 @@ export function createRepositories(database: SokoBookDatabase) {
           })
           await database.sales.update(id, {
             ...changes,
+            listPrice:
+              updatedSale.itemId === sale.itemId
+                ? sale.listPrice
+                : newItem.sellingPrice,
+            buyingPriceAtSale:
+              updatedSale.itemId === sale.itemId
+                ? sale.buyingPriceAtSale
+                : newItem.buyingPrice,
+            categoryAtSale:
+              updatedSale.itemId === sale.itemId
+                ? sale.categoryAtSale
+                : newItem.category,
             total: getSaleTotal(updatedSale.quantity, updatedSale.unitPrice),
           })
         },
@@ -521,6 +841,38 @@ export function createRepositories(database: SokoBookDatabase) {
 
     listSales(options: ListOptions = {}): Promise<Sale[]> {
       return listRecords(database.sales, options)
+    },
+
+    async markRestockOrdered(input: NewRestockOrder): Promise<number> {
+      validatePositiveQuantity(input.suggestedQuantity)
+      const item = requireRecord(
+        await database.batchItems.get(input.itemId),
+        'Batch item not found.',
+      )
+      if (item.isDeleted) {
+        throw new Error('Deleted items cannot be ordered.')
+      }
+      const pending = await database.restockOrders
+        .where('itemId')
+        .equals(input.itemId)
+        .filter((order) => order.status === 'ordered')
+        .first()
+      if (pending) {
+        await database.restockOrders.update(pending.id, {
+          suggestedQuantity: input.suggestedQuantity,
+          orderedAt: new Date(),
+        })
+        return pending.id
+      }
+      return database.restockOrders.add({
+        ...input,
+        status: 'ordered',
+        orderedAt: new Date(),
+      })
+    },
+
+    async listRestockOrders(): Promise<RestockOrder[]> {
+      return database.restockOrders.toArray()
     },
 
     createExpense(input: NewExpense): Promise<number> {
@@ -593,6 +945,9 @@ export function createRepositories(database: SokoBookDatabase) {
       if (settings.pin !== undefined) {
         values.pin = settings.pin
       }
+      if (settings.largerText !== undefined) {
+        values.largerText = settings.largerText
+      }
       return [values]
     },
   }
@@ -619,6 +974,8 @@ export const {
   updateSale,
   softDeleteSale,
   listSales,
+  markRestockOrdered,
+  listRestockOrders,
   createExpense,
   updateExpense,
   softDeleteExpense,

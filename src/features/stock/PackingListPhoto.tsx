@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { PackingListPhoto as PhotoRecord } from '../../db'
 import { repositories } from '../../db'
 
@@ -13,6 +14,7 @@ export function PackingListPhoto({
   photos,
   onError,
 }: PackingListPhotoProps) {
+  const { t } = useTranslation()
   const [isSaving, setIsSaving] = useState(false)
 
   async function handleFile(file: File | undefined) {
@@ -20,7 +22,7 @@ export function PackingListPhoto({
       return
     }
     if (!file.type.startsWith('image/')) {
-      onError('Choose an image of your paper list.')
+      onError(t('packing.imageRequired'))
       return
     }
     setIsSaving(true)
@@ -28,7 +30,7 @@ export function PackingListPhoto({
       await repositories.attachPackingListPhoto(batchId, file.name, file)
       onError('')
     } catch {
-      onError('Could not save this photo on your device. Please try again.')
+      onError(t('packing.photoError'))
     } finally {
       setIsSaving(false)
     }
@@ -38,14 +40,12 @@ export function PackingListPhoto({
     <section className="space-y-3" aria-labelledby="paper-photo-heading">
       <div>
         <h2 id="paper-photo-heading" className="text-xl font-bold">
-          Paper list photo
+          {t('packing.paperPhoto')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">
-          Keep a photo for reference. It stays on this device.
-        </p>
+        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.photoHelp')}</p>
       </div>
       <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 text-center font-semibold text-[#087f4b]">
-        {isSaving ? 'Saving photo…' : 'Choose a photo'}
+        {isSaving ? t('packing.savingPhoto') : t('packing.choosePhoto')}
         <input
           type="file"
           accept="image/*"
@@ -70,6 +70,7 @@ export function PackingListPhoto({
 }
 
 function PhotoThumbnail({ photo }: { photo: PhotoRecord }) {
+  const { t } = useTranslation()
   const [preview, setPreview] = useState<string | null>(null)
 
   useEffect(() => {
@@ -88,7 +89,7 @@ function PhotoThumbnail({ photo }: { photo: PhotoRecord }) {
       {preview && (
         <img
           src={preview}
-          alt={`Paper list: ${photo.filename}`}
+          alt={t('packing.photoAlt', { filename: photo.filename })}
           className="aspect-square w-full object-cover"
         />
       )}

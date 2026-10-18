@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import {
   batchProfit,
@@ -63,7 +64,7 @@ function parseManualRows(rows: ManualPackingRow[]): {
       row.restockLevel.trim() === '' ? undefined : Number(row.restockLevel)
 
     if (!row.name.trim() || !row.category.trim()) {
-      errors.push(`Item ${number}: enter a name and category.`)
+      errors.push(`packing.invalidName:${number}`)
       return
     }
     if (
@@ -71,7 +72,7 @@ function parseManualRows(rows: ManualPackingRow[]): {
       quantity <= 0 ||
       row.quantity.trim() === ''
     ) {
-      errors.push(`Item ${number}: quantity must be above zero.`)
+      errors.push(`packing.invalidQuantity:${number}`)
       return
     }
     if (
@@ -82,25 +83,25 @@ function parseManualRows(rows: ManualPackingRow[]): {
       sellingPrice < 0 ||
       row.sellingPrice.trim() === ''
     ) {
-      errors.push(`Item ${number}: enter a valid BP and SP.`)
+      errors.push(`packing.invalidPrices:${number}`)
       return
     }
     if (sellingPrice < buyingPrice) {
-      errors.push(`Item ${number}: SP cannot be below BP.`)
+      errors.push(`packing.belowCost:${number}`)
       return
     }
     if (
       marketPrice !== undefined &&
       (!Number.isFinite(marketPrice) || marketPrice < 0)
     ) {
-      errors.push(`Item ${number}: enter a valid market price.`)
+      errors.push(`packing.invalidMarket:${number}`)
       return
     }
     if (
       restockLevel !== undefined &&
       (!Number.isFinite(restockLevel) || restockLevel < 0)
     ) {
-      errors.push(`Item ${number}: enter a valid restock level.`)
+      errors.push(`packing.invalidRestock:${number}`)
       return
     }
 
@@ -132,6 +133,7 @@ function downloadTemplate() {
 }
 
 export function PackingListPage() {
+  const { t } = useTranslation()
   const { batchId: batchIdParam } = useParams()
   const batchId = Number(batchIdParam)
   const [data, setData] = useState<PackingListData>({
@@ -168,14 +170,12 @@ export function PackingListPage() {
       },
       error: (cause: unknown) => {
         setLoadError(
-          cause instanceof Error
-            ? cause.message
-            : 'Could not load this packing list.',
+          cause instanceof Error ? cause.message : t('packing.notFound'),
         )
       },
     })
     return () => subscription.unsubscribe()
-  }, [batchId])
+  }, [batchId, t])
 
   const manualResult = useMemo(() => parseManualRows(rows), [rows])
   const draftCost = manualResult.items.reduce(
@@ -221,19 +221,24 @@ export function PackingListPage() {
 
   async function saveItems(items: BatchItemInput[]) {
     await repositories.createBatchItems(batchId, items)
-    setSaveNotice(
-      `${items.length} ${items.length === 1 ? 'item' : 'items'} added.`,
-    )
+    setSaveNotice(t('packing.added', { count: items.length }))
     window.setTimeout(() => setSaveNotice(null), 5000)
   }
 
   async function saveManualRows() {
     if (manualResult.errors.length > 0) {
-      setManualError(manualResult.errors.join(' '))
+      setManualError(
+        manualResult.errors
+          .map((error) => {
+            const [key, number] = error.split(':')
+            return t(key, { number })
+          })
+          .join(' '),
+      )
       return
     }
     if (manualResult.items.length === 0) {
-      setManualError('Add at least one item with quantity, BP, and SP.')
+      setManualError(t('packing.addOne'))
       return
     }
     setIsSavingManual(true)
@@ -242,7 +247,7 @@ export function PackingListPage() {
       await saveItems(manualResult.items)
       setRows([createBlankRow()])
     } catch {
-      setManualError('Could not save these items. Please try again.')
+      setManualError(t('packing.saveError'))
     } finally {
       setIsSavingManual(false)
     }
@@ -252,22 +257,22 @@ export function PackingListPage() {
     return (
       <section className="space-y-4">
         <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
-          {loadError ?? 'This batch could not be found.'}
+          {loadError ?? t('packing.notFound')}
         </p>
         <Link
           to="/stock"
           className="inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
         >
-          Back to Stock
+          {t('packing.backStock')}
         </Link>
       </section>
     )
   }
   if (!data.batch) {
-    return <p role="status">Loading packing list…</p>
+    return <p role="status">{t('packing.loading')}</p>
   }
   if (data.batch.isDeleted) {
-    return <p role="alert">This batch has been deleted.</p>
+    return <p role="alert">{t('packing.deleted')}</p>
   }
 
   return (
@@ -277,22 +282,24 @@ export function PackingListPage() {
           to="/stock"
           className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
         >
-          ‹ Back to Stock
+          {t('packing.backStock')}
         </Link>
         <h1 className="text-2xl font-bold">{data.batch.name}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">Packing list</p>
+        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.title')}</p>
       </div>
 
       <section
         className="grid grid-cols-2 gap-3"
-        aria-label="Packing list totals"
+        aria-label={t('packing.totals')}
       >
         <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">Buying cost</p>
+          <p className="text-sm text-[#5d6e62]">{t('packing.buyingCost')}</p>
           <p className="mt-1 font-bold">{formatKes(currentCost + draftCost)}</p>
         </div>
         <div className="rounded-2xl bg-[#e5f2eb] p-4">
-          <p className="text-sm text-[#5d6e62]">Expected profit</p>
+          <p className="text-sm text-[#5d6e62]">
+            {t('packing.expectedProfit')}
+          </p>
           <p className="mt-1 font-bold">
             {currentProfit === null
               ? '—'
@@ -300,17 +307,15 @@ export function PackingListPage() {
           </p>
         </div>
         <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">Stock value at BP</p>
+          <p className="text-sm text-[#5d6e62]">{t('packing.valueAtBP')}</p>
           <p className="mt-1 font-bold">{formatKes(currentStockAtBP ?? 0)}</p>
         </div>
         <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">Stock value at SP</p>
+          <p className="text-sm text-[#5d6e62]">{t('packing.valueAtSP')}</p>
           <p className="mt-1 font-bold">{formatKes(currentStockAtSP ?? 0)}</p>
         </div>
       </section>
-      <p className="text-sm text-[#5d6e62]">
-        Expected profit is based on the full quantities in this packing list.
-      </p>
+      <p className="text-sm text-[#5d6e62]">{t('packing.expectedHelp')}</p>
 
       <PackingListManualEntry
         rows={rows}
@@ -340,13 +345,11 @@ export function PackingListPage() {
         </p>
       )}
 
-      {data.items.length > 0 && (
-        <PackingListItems
-          items={data.items}
-          onSave={(id, changes) => updateBatchItem(id, changes)}
-          onDelete={(id) => softDeleteBatchItem(id)}
-        />
-      )}
+      <PackingListItems
+        items={data.items}
+        onSave={(id, changes) => updateBatchItem(id, changes)}
+        onDelete={(id) => softDeleteBatchItem(id)}
+      />
 
       <PackingListImporter onImported={saveItems} />
       <button
@@ -354,7 +357,7 @@ export function PackingListPage() {
         onClick={downloadTemplate}
         className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
       >
-        Download CSV template
+        {t('packing.template')}
       </button>
 
       {photoError && (

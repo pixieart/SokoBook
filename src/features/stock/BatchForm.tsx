@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BatchUnit } from '../../db'
 
 export interface NewBatchDetails {
@@ -25,6 +26,7 @@ function todayInputValue(): string {
 }
 
 export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [buyDate, setBuyDate] = useState(todayInputValue)
   const [unit, setUnit] = useState<BatchUnit>('bale')
@@ -38,23 +40,23 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
     const buying = Number(buyingPrice)
     const selling = Number(sellingPrice)
     if (!name.trim()) {
-      setError('Enter a name for this batch.')
+      setError(t('batch.nameError'))
       return
     }
     if (!buyDate || Number.isNaN(new Date(`${buyDate}T00:00:00`).getTime())) {
-      setError('Choose the date you bought this batch.')
+      setError(t('batch.dateError'))
       return
     }
     if (!Number.isFinite(buying) || buying < 0) {
-      setError('Enter a valid buying price for each unit.')
+      setError(t('batch.bpError'))
       return
     }
     if (!Number.isFinite(selling) || selling < 0) {
-      setError('Enter a valid selling price for each unit.')
+      setError(t('batch.spError'))
       return
     }
     if (selling < buying) {
-      setError('Selling price cannot be below buying price.')
+      setError(t('batch.priceOrderError'))
       return
     }
     setError(null)
@@ -76,27 +78,25 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
     >
       <div>
         <h2 id="add-batch-heading" className="text-xl font-bold">
-          Add a batch
+          {t('batch.addTitle')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">
-          You can add the packing list later.
-        </p>
+        <p className="mt-1 text-sm text-[#5d6e62]">{t('batch.later')}</p>
       </div>
 
       <label className="block text-sm font-semibold text-[#5d6e62]">
-        Batch name
+        {t('batch.name')}
         <input
           autoFocus
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="For example, Men jeans bale"
+          placeholder={t('batch.nameExample')}
           className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
         />
       </label>
 
       <label className="block text-sm font-semibold text-[#5d6e62]">
-        Bought on
+        {t('batch.boughtOn')}
         <input
           required
           type="date"
@@ -108,23 +108,23 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm font-semibold text-[#5d6e62]">
-          Unit
+          {t('batch.unit')}
           <select
             value={unit}
             onChange={(event) => setUnit(event.target.value as BatchUnit)}
             className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
           >
-            <option value="bale">Bale</option>
-            <option value="piece">Piece</option>
-            <option value="bundle">Bundle</option>
+            <option value="bale">{t('batch.bale')}</option>
+            <option value="piece">{t('batch.piece')}</option>
+            <option value="bundle">{t('batch.bundle')}</option>
           </select>
         </label>
         <div className="text-sm font-semibold text-[#5d6e62]">
-          Quantity
+          {t('batch.quantity')}
           <div className="mt-1 flex min-h-12 items-center justify-between rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-2">
             <button
               type="button"
-              aria-label="Decrease batch quantity"
+              aria-label={t('batch.decrease')}
               disabled={quantity <= 1}
               onClick={() => setQuantity((current) => Math.max(1, current - 1))}
               className="size-10 rounded-full text-2xl font-medium disabled:opacity-40"
@@ -136,7 +136,7 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
             </span>
             <button
               type="button"
-              aria-label="Increase batch quantity"
+              aria-label={t('batch.increase')}
               onClick={() => setQuantity((current) => current + 1)}
               className="size-10 rounded-full text-2xl font-medium"
             >
@@ -148,7 +148,7 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm font-semibold text-[#5d6e62]">
-          BP each (KES)
+          {t('batch.bpEach')}
           <input
             required
             type="number"
@@ -161,7 +161,7 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
           />
         </label>
         <label className="block text-sm font-semibold text-[#5d6e62]">
-          SP each (KES)
+          {t('batch.spEach')}
           <input
             required
             type="number"
@@ -191,14 +191,14 @@ export function BatchForm({ isSaving, onCancel, onSave }: BatchFormProps) {
           disabled={isSaving}
           className="min-h-12 flex-1 rounded-xl border border-[#d5dfd7] px-4 font-semibold"
         >
-          Cancel
+          {t('batch.cancel')}
         </button>
         <button
           type="submit"
           disabled={isSaving}
           className="min-h-12 flex-1 rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
         >
-          {isSaving ? 'Saving…' : 'Save batch'}
+          {isSaving ? t('batch.saving') : t('batch.saveBatch')}
         </button>
       </div>
     </form>

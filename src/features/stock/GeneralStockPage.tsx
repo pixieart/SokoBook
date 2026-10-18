@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { marginPercent, profitPerPiece, repositories } from '../../db'
 import type { Batch, BatchItem, Sale } from '../../db'
@@ -24,6 +25,7 @@ interface GeneralStockItem {
 }
 
 export function GeneralStockPage() {
+  const { t } = useTranslation()
   const [data, setData] = useState<GeneralStockData>({
     batches: [],
     items: [],
@@ -46,16 +48,12 @@ export function GeneralStockPage() {
         setData(nextData)
         setError(null)
       },
-      error: (cause: unknown) => {
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : 'Could not load your stock. Please try again.',
-        )
+      error: () => {
+        setError(t('stock.loadError'))
       },
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [t])
 
   const allItems = useMemo<GeneralStockItem[]>(() => {
     const batchById = new Map(data.batches.map((batch) => [batch.id, batch]))
@@ -104,9 +102,9 @@ export function GeneralStockPage() {
   }, [allItems, filter, search])
 
   const filterOptions: { key: GeneralStockFilter; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'low', label: 'Low stock' },
-    { key: 'slow', label: 'Slow moving' },
+    { key: 'all', label: t('stock.all') },
+    { key: 'low', label: t('stock.low') },
+    { key: 'slow', label: t('stock.slowMoving') },
   ]
 
   return (
@@ -116,36 +114,36 @@ export function GeneralStockPage() {
           to="/stock"
           className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
         >
-          ‹ Back to batches
+          {t('stock.generalBack')}
         </Link>
-        <h1 className="text-2xl font-bold">General stock</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">
-          All your items in one place.
-        </p>
+        <h1 className="text-2xl font-bold">{t('stock.general')}</h1>
+        <p className="mt-1 text-sm text-[#5d6e62]">{t('stock.generalHelp')}</p>
       </div>
 
       <section
-        aria-label="Store stock totals"
+        aria-label={t('stock.totals')}
         className="grid grid-cols-1 gap-3"
       >
         <div className="rounded-2xl bg-[#087f4b] p-4 text-white">
-          <p className="text-sm">Stock value at BP</p>
+          <p className="text-sm">{t('stock.valueAtBP')}</p>
           <p className="mt-1 text-3xl font-bold">
             {totals.valueAtBP === null ? '—' : formatKes(totals.valueAtBP)}
           </p>
           <p className="mt-1 text-sm text-white/80">
-            What the remaining stock cost
+            {t('stock.whatStockCost')}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white p-4">
-            <p className="text-sm text-[#5d6e62]">Stock value at SP</p>
+            <p className="text-sm text-[#5d6e62]">{t('stock.valueAtSP')}</p>
             <p className="mt-1 text-xl font-bold">
               {totals.valueAtSP === null ? '—' : formatKes(totals.valueAtSP)}
             </p>
           </div>
           <div className="rounded-2xl bg-[#e5f2eb] p-4">
-            <p className="text-sm text-[#5d6e62]">Expected profit</p>
+            <p className="text-sm text-[#5d6e62]">
+              {t('stock.expectedProfit')}
+            </p>
             <p className="mt-1 text-xl font-bold">
               {totals.expectedProfit === null
                 ? '—'
@@ -154,7 +152,7 @@ export function GeneralStockPage() {
           </div>
         </div>
         <p className="text-xs text-[#5d6e62]">
-          Expected profit is stock value at SP minus stock value at BP.
+          {t('stock.expectedProfitHelp')}
         </p>
       </section>
 
@@ -165,18 +163,18 @@ export function GeneralStockPage() {
       )}
 
       <label className="block text-sm font-semibold text-[#5d6e62]">
-        Search items
+        {t('stock.searchLabel')}
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Name, category, or batch"
+          placeholder={t('stock.searchPlaceholder')}
           className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-4 text-base font-normal text-[#19291f]"
         />
       </label>
 
       <div
-        aria-label="Filter items"
+        aria-label={t('stock.filterItems')}
         className="grid grid-cols-3 rounded-xl bg-[#e7ece7] p-1"
       >
         {filterOptions.map(({ key, label }) => (
@@ -198,9 +196,7 @@ export function GeneralStockPage() {
 
       {visibleGroups.length === 0 ? (
         <p className="rounded-2xl bg-white p-5 text-sm text-[#5d6e62]">
-          {allItems.length === 0
-            ? 'No stock items yet. Add a batch to get started.'
-            : 'No items match this search or filter.'}
+          {allItems.length === 0 ? t('stock.noItems') : t('stock.noMatch')}
         </p>
       ) : (
         <div className="space-y-5">
@@ -244,14 +240,14 @@ export function GeneralStockPage() {
                               {margin === null ? '—' : `${margin.toFixed(1)}%`}
                             </span>
                             <span className="block text-xs text-[#5d6e62]">
-                              margin
+                              {t('stock.margin')}
                             </span>
                           </span>
                         </span>
                         <span className="mt-3 grid grid-cols-3 gap-2 border-t border-[#edf1ed] pt-3 text-sm">
                           <span>
                             <span className="block text-xs text-[#5d6e62]">
-                              BP each
+                              {t('stock.bpEach')}
                             </span>
                             <span className="font-semibold">
                               {formatKes(item.buyingPrice)}
@@ -259,7 +255,7 @@ export function GeneralStockPage() {
                           </span>
                           <span>
                             <span className="block text-xs text-[#5d6e62]">
-                              SP each
+                              {t('stock.spEach')}
                             </span>
                             <span className="font-semibold">
                               {formatKes(item.sellingPrice)}
@@ -267,7 +263,7 @@ export function GeneralStockPage() {
                           </span>
                           <span>
                             <span className="block text-xs text-[#5d6e62]">
-                              Profit each
+                              {t('stock.profitEach')}
                             </span>
                             <span className="font-semibold">
                               {itemProfit === null
@@ -283,15 +279,19 @@ export function GeneralStockPage() {
                                   day: 'numeric',
                                   month: 'short',
                                 }).format(lastSoldAt)}`
-                              : `No sales in the last ${SLOW_STOCK_DAYS} days`}
+                              : t('stock.noSalesInDays', {
+                                  days: SLOW_STOCK_DAYS,
+                                })}
                           </span>
                         )}
                         <span className="mt-2 block text-sm font-semibold text-[#087f4b]">
-                          View item details ›
+                          {t('stock.itemDetails')}
                         </span>
                         {item.restockLevel !== undefined && (
                           <span className="mt-1 block text-xs text-[#5d6e62]">
-                            Low stock alert at {item.restockLevel}
+                            {t('stock.lowStockAt', {
+                              count: item.restockLevel,
+                            })}
                           </span>
                         )}
                       </Link>
@@ -304,9 +304,7 @@ export function GeneralStockPage() {
         </div>
       )}
 
-      <p className="text-sm text-[#5d6e62]">
-        Margin is the part of the selling price that is profit.
-      </p>
+      <p className="text-sm text-[#5d6e62]">{t('stock.marginSentence')}</p>
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { repositories } from '../../db'
 import type { NewSale, PaymentMethod, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -50,25 +51,30 @@ function getSaleChanges(sale: Sale): NewSale {
   }
 }
 
-function getSaleErrorMessage(error: unknown): string {
+function getSaleErrorMessage(
+  error: unknown,
+  t: (key: string) => string,
+): string {
   if (
     error instanceof Error &&
     error.message === 'Sale quantity exceeds stock remaining.'
   ) {
-    return 'Not enough stock left. Choose a smaller quantity.'
+    return t('sale.oversell')
   }
   if (error instanceof Error && error.message === 'Batch item not found.') {
-    return 'That stock item is no longer available. Choose another item.'
+    return t('sale.missingItem')
   }
-  return 'Could not save this sale. Please try again.'
+  return t('sale.saveError')
 }
 
 export function SalesPage() {
+  const { t } = useTranslation()
   const { batches, items, sales, isLoading, loadError } = useSalesData()
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null)
   const [search, setSearch] = useState('')
   const [quantity, setQuantity] = useState('1')
   const [price, setPrice] = useState<string | null>(null)
+  const [isChangingPrice, setIsChangingPrice] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [customerName, setCustomerName] = useState('')
   const [editingSale, setEditingSale] = useState<Sale | null>(null)
@@ -103,10 +109,7 @@ export function SalesPage() {
     (search.trim() ? null : (editingSale?.itemId ?? defaultItem?.id ?? null))
   const selectedItem = items.find((item) => item.id === effectiveItemId)
   const effectivePrice =
-    price ??
-    (selectedItem && selectedItem.sellingPrice > 0
-      ? String(selectedItem.sellingPrice)
-      : '')
+    price ?? (selectedItem ? String(selectedItem.sellingPrice) : '')
   // Editing returns the original sale quantity before checking the replacement amount.
   const availableQuantity =
     (selectedItem?.quantityRemaining ?? 0) +
@@ -144,6 +147,7 @@ export function SalesPage() {
     setSearch('')
     setQuantity('1')
     setPrice(null)
+    setIsChangingPrice(false)
     setPaymentMethod('cash')
     setCustomerName('')
     setFormError(null)
@@ -152,7 +156,8 @@ export function SalesPage() {
   function handleItemChange(id: number) {
     const item = items.find((candidate) => candidate.id === id)
     setSelectedItemId(id)
-    setPrice(item?.sellingPrice ? String(item.sellingPrice) : '')
+    setPrice(item ? String(item.sellingPrice) : '')
+    setIsChangingPrice(false)
     setFormError(null)
   }
 
@@ -175,6 +180,7 @@ export function SalesPage() {
     setSearch(value)
     setSelectedItemId(null)
     setPrice(null)
+    setIsChangingPrice(false)
     setFormError(null)
   }
 
@@ -188,15 +194,16 @@ export function SalesPage() {
     const parsedPrice = Number(effectivePrice)
     if (
       !Number.isFinite(parsedQuantity) ||
+      !Number.isInteger(parsedQuantity) ||
       parsedQuantity <= 0 ||
       !Number.isFinite(parsedPrice) ||
       parsedPrice < 0
     ) {
-      setFormError('Enter a quantity and a valid price.')
+      setFormError(t('sale.quantityError'))
       return
     }
     if (paymentMethod === 'credit' && !customerName.trim()) {
-      setFormError('Add the customer’s name for a credit sale.')
+      setFormError(t('sale.creditName'))
       return
     }
 
@@ -220,16 +227,16 @@ export function SalesPage() {
         await repositories.updateSale(editingSale.id, saleInput)
         showToast({
           saleId: editingSale.id,
-          message: 'Sale updated.',
+          message: 'sale.updated',
           previousSale,
         })
       } else {
         const saleId = await repositories.createSale(saleInput)
-        showToast({ saleId, message: 'Sale saved.' })
+        showToast({ saleId, message: 'sale.saved' })
       }
       resetForm()
     } catch (error) {
-      setFormError(getSaleErrorMessage(error))
+      setFormError(getSaleErrorMessage(error, t))
     } finally {
       setIsSaving(false)
     }
@@ -242,6 +249,7 @@ export function SalesPage() {
     setSearch('')
     setQuantity(String(sale.quantity))
     setPrice(String(sale.unitPrice))
+    setIsChangingPrice(sale.unitPrice !== sale.listPrice)
     setPaymentMethod(sale.paymentMethod)
     setCustomerName(sale.customerName ?? '')
     setFormError(null)
@@ -252,7 +260,10 @@ export function SalesPage() {
     const itemName = items.find((item) => item.id === sale.itemId)?.name
     if (
       !window.confirm(
-        `Delete the ${formatKes(sale.total)} sale${itemName ? ` for ${itemName}` : ''}? Stock will be returned.`,
+        t('sale.deleteConfirm', {
+          amount: formatKes(sale.total),
+          item: itemName ? t('sale.itemDelete', { name: itemName }) : '',
+        }),
       )
     ) {
       return
@@ -265,7 +276,7 @@ export function SalesPage() {
         resetForm()
       }
     } catch {
-      setFormError('Could not delete this sale. Please try again.')
+      setFormError(t('sale.saveError'))
     }
   }
 
@@ -287,20 +298,18 @@ export function SalesPage() {
         await repositories.softDeleteSale(currentToast.saleId)
       }
     } catch {
-      setFormError(
-        'Could not undo that change. Please check stock and try again.',
-      )
+      setFormError(t('sale.undoError'))
     }
   }
 
   if (isLoading) {
-    return <p role="status">Loading stock and sales…</p>
+    return <p role="status">{t('sale.loading')}</p>
   }
 
   if (loadError) {
     return (
       <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
-        Could not load stock and sales. Please refresh and try again.
+        {t('sale.loadError')}
       </p>
     )
   }
@@ -315,6 +324,7 @@ export function SalesPage() {
         search={search}
         quantity={quantity}
         price={effectivePrice}
+        isChangingPrice={isChangingPrice}
         paymentMethod={paymentMethod}
         customerName={customerName}
         isEditing={editingSale !== null}
@@ -324,6 +334,19 @@ export function SalesPage() {
         onItemChange={handleItemChange}
         onQuantityChange={handleQuantityChange}
         onPriceChange={handlePriceChange}
+        onChangePrice={() => setIsChangingPrice(true)}
+        onUseListedPrice={() => {
+          if (selectedItem) {
+            setPrice(String(selectedItem.sellingPrice))
+            setIsChangingPrice(false)
+          }
+        }}
+        onApplyDiscount={(discount) => {
+          if (selectedItem) {
+            setPrice(String(Math.max(0, Number(effectivePrice) - discount)))
+            setIsChangingPrice(true)
+          }
+        }}
         onPaymentChange={(method) => {
           setPaymentMethod(method)
           setFormError(null)
@@ -343,13 +366,13 @@ export function SalesPage() {
           aria-live="polite"
           className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-[#19291f] px-4 py-2 text-white shadow-lg"
         >
-          <span>{toast.message}</span>
+          <span>{t(toast.message)}</span>
           <button
             type="button"
             onClick={handleUndo}
             className="min-h-12 rounded-lg px-4 font-bold text-[#a6e2bd]"
           >
-            Undo
+            {t('sale.undo')}
           </button>
         </div>
       )}

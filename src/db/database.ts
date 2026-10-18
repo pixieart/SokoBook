@@ -3,11 +3,15 @@ import type {
   Batch,
   BatchItem,
   Expense,
+  IncomingDelivery,
+  IncomingDeliveryItem,
   OwnerWithdrawal,
+  RestockOrder,
   PackingListColumnMapping,
   PackingListPhoto,
   Sale,
   Settings,
+  SupplierImportPreferences,
 } from './types'
 
 interface StoredSettings extends Settings {
@@ -20,6 +24,10 @@ interface StoredPackingListMapping {
   mapping: PackingListColumnMapping
 }
 
+interface StoredSupplierImportPreferences extends SupplierImportPreferences {
+  id: string
+}
+
 export class SokoBookDatabase extends Dexie {
   batches!: EntityTable<Batch, 'id'>
   batchItems!: EntityTable<BatchItem, 'id'>
@@ -29,6 +37,10 @@ export class SokoBookDatabase extends Dexie {
   settings!: EntityTable<StoredSettings, 'id'>
   packingListPhotos!: EntityTable<PackingListPhoto, 'id'>
   packingListMappings!: EntityTable<StoredPackingListMapping, 'id'>
+  incomingDeliveries!: EntityTable<IncomingDelivery, 'id'>
+  incomingDeliveryItems!: EntityTable<IncomingDeliveryItem, 'id'>
+  supplierImportPreferences!: EntityTable<StoredSupplierImportPreferences, 'id'>
+  restockOrders!: EntityTable<RestockOrder, 'id'>
 
   constructor(name = 'soko-book') {
     super(name)
@@ -114,6 +126,101 @@ export class SokoBookDatabase extends Dexie {
       stock: '++id',
       money: '++id',
     })
+
+    this.version(5)
+      .stores({
+        batches: '++id, isDeleted, buyDate',
+        batchItems:
+          '++id, batchId, isDeleted, [supplierKey+supplierSection+supplierCode]',
+        sales: '++id, date, batchId, itemId, isDeleted',
+        expenses: '++id, date, category, isDeleted',
+        ownerWithdrawals: '++id, date, isDeleted',
+        settings: 'id, isDeleted',
+        packingListPhotos: '++id, batchId, createdAt',
+        packingListMappings: 'id',
+        incomingDeliveries:
+          '++id, supplierKey, reference, date, fingerprint, status, isDeleted',
+        incomingDeliveryItems: '++id, deliveryId, matchedItemId',
+        supplierImportPreferences: 'id, &supplierKey',
+        stock: '++id',
+        money: '++id',
+      })
+      .upgrade(async (transaction) => {
+        const sales = transaction.table('sales')
+        const items = transaction.table('batchItems')
+        const saleRecords = await sales.toArray()
+        for (const sale of saleRecords) {
+          const item = await items.get(sale.itemId)
+          await sales.update(sale.id, {
+            listPrice:
+              typeof item?.sellingPrice === 'number' ? item.sellingPrice : 0,
+          })
+        }
+      })
+
+    this.version(6)
+      .stores({
+        batches: '++id, isDeleted, buyDate',
+        batchItems:
+          '++id, batchId, isDeleted, [supplierKey+supplierSection+supplierCode]',
+        sales: '++id, date, batchId, itemId, isDeleted',
+        expenses: '++id, date, category, isDeleted',
+        ownerWithdrawals: '++id, date, isDeleted',
+        settings: 'id, isDeleted',
+        packingListPhotos: '++id, batchId, createdAt',
+        packingListMappings: 'id',
+        incomingDeliveries:
+          '++id, supplierKey, reference, date, fingerprint, status, isDeleted',
+        incomingDeliveryItems: '++id, deliveryId, matchedItemId',
+        supplierImportPreferences: 'id, &supplierKey',
+        restockOrders: '++id, itemId, status, orderedAt',
+        stock: '++id',
+        money: '++id',
+      })
+      .upgrade(async (transaction) => {
+        const sales = transaction.table('sales')
+        const items = transaction.table('batchItems')
+        const saleRecords = await sales.toArray()
+        for (const sale of saleRecords) {
+          const item = await items.get(sale.itemId)
+          await sales.update(sale.id, {
+            buyingPriceAtSale:
+              typeof item?.buyingPrice === 'number' ? item.buyingPrice : 0,
+          })
+        }
+      })
+
+    this.version(7)
+      .stores({
+        batches: '++id, isDeleted, buyDate',
+        batchItems:
+          '++id, batchId, isDeleted, [supplierKey+supplierSection+supplierCode]',
+        sales: '++id, date, batchId, itemId, isDeleted',
+        expenses: '++id, date, category, isDeleted',
+        ownerWithdrawals: '++id, date, isDeleted',
+        settings: 'id, isDeleted',
+        packingListPhotos: '++id, batchId, createdAt',
+        packingListMappings: 'id',
+        incomingDeliveries:
+          '++id, date, supplierKey, status, fingerprint, isDeleted',
+        incomingDeliveryItems: '++id, deliveryId, matchedItemId',
+        restockOrders: '++id, itemId, status, orderedAt',
+        supplierImportPreferences: 'id, supplierKey',
+        stock: '++id',
+        money: '++id',
+      })
+      .upgrade(async (transaction) => {
+        const sales = transaction.table('sales')
+        const items = transaction.table('batchItems')
+        const saleRecords = await sales.toArray()
+        for (const sale of saleRecords) {
+          const item = await items.get(sale.itemId)
+          await sales.update(sale.id, {
+            categoryAtSale:
+              typeof item?.category === 'string' ? item.category : 'Other',
+          })
+        }
+      })
   }
 }
 

@@ -35,7 +35,7 @@ function normalizeHeader(header: string): string {
   return header.toLocaleLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
-const headerAliases: Record<PackingListColumn, string[]> = {
+const headerAliases: Partial<Record<PackingListColumn, string[]>> = {
   name: ['name', 'item', 'itemname', 'description', 'product', 'productname'],
   category: ['category', 'type', 'kind', 'section'],
   quantity: ['quantity', 'qty', 'pieces', 'pcs', 'count'],
@@ -51,7 +51,7 @@ export function suggestColumnMapping(
   const usedHeaders = new Set<string>()
 
   for (const { key } of packingListColumns) {
-    const alias = headerAliases[key]
+    const alias = headerAliases[key] ?? []
     const header = headers.find((candidate) => {
       const normalized = normalizeHeader(candidate)
       return (

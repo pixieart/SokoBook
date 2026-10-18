@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { repositories } from '../../db'
 import type { Batch, BatchItem, Sale } from '../../db'
@@ -19,19 +20,24 @@ interface StockData {
 
 type StockFilter = 'inStock' | 'soldOut'
 
-function unitLabel(unit: Batch['unit'], quantity: number): string {
-  const singular = quantity === 1
+function unitLabel(
+  unit: Batch['unit'],
+  quantity: number,
+  t: (key: string) => string,
+): string {
+  const plural = quantity !== 1
   switch (unit) {
     case 'bale':
-      return singular ? 'bale' : 'bales'
+      return t(plural ? 'batch.bales' : 'batch.bale')
     case 'bundle':
-      return singular ? 'bundle' : 'bundles'
+      return t(plural ? 'batch.bundles' : 'batch.bundle')
     default:
-      return singular ? 'piece' : 'pieces'
+      return t(plural ? 'batch.pieces' : 'batch.piece')
   }
 }
 
 export function StockPage() {
+  const { t } = useTranslation()
   const [data, setData] = useState<StockData>({
     batches: [],
     items: [],
@@ -55,16 +61,12 @@ export function StockPage() {
         setData(nextData)
         setError(null)
       },
-      error: (cause: unknown) => {
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : 'Could not load your stock. Please try again.',
-        )
+      error: () => {
+        setError(t('stock.loadError'))
       },
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [t])
 
   const stockBatches = useMemo(
     () =>
@@ -113,12 +115,8 @@ export function StockPage() {
         ],
       })
       setIsFormOpen(false)
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Could not save this batch. Please try again.',
-      )
+    } catch {
+      setError(t('batch.saveError'))
     } finally {
       setIsCreating(false)
     }
@@ -129,10 +127,10 @@ export function StockPage() {
     setError(null)
     try {
       await repositories.createBatch({
-        name: 'Sample jeans bale',
-        supplier: 'Sample supplier',
+        name: t('stock.sampleBatch'),
+        supplier: t('stock.sampleSupplier'),
         buyDate: new Date(),
-        notes: 'Sample packing list. Edit these items or add your own.',
+        notes: '',
         items: [
           {
             name: 'Men jeans',
@@ -153,7 +151,7 @@ export function StockPage() {
         ],
       })
     } catch {
-      setError('Could not create sample stock. Please try again.')
+      setError(t('stock.sampleError'))
     } finally {
       setIsCreating(false)
     }
@@ -163,10 +161,8 @@ export function StockPage() {
     <section className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Stock</h1>
-          <p className="mt-1 text-[#5d6e62]">
-            Keep every item in each bale easy to find.
-          </p>
+          <h1 className="text-2xl font-bold">{t('stock.title')}</h1>
+          <p className="mt-1 text-[#5d6e62]">{t('stock.description')}</p>
         </div>
         {!isFormOpen && (
           <button
@@ -174,7 +170,7 @@ export function StockPage() {
             onClick={() => setIsFormOpen(true)}
             className="min-h-12 shrink-0 rounded-xl bg-[#087f4b] px-4 font-bold text-white"
           >
-            + Add batch
+            {t('stock.addBatch')}
           </button>
         )}
       </div>
@@ -189,7 +185,19 @@ export function StockPage() {
         to="/stock/general"
         className="flex min-h-12 items-center justify-center rounded-xl bg-[#19291f] px-4 font-semibold text-white"
       >
-        General stock
+        {t('stock.general')}
+      </Link>
+      <Link
+        to="/stock/restock"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+      >
+        {t('stock.restock')}
+      </Link>
+      <Link
+        to="/receiving"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+      >
+        {t('stock.receive')}
       </Link>
 
       {isFormOpen && (
@@ -202,9 +210,9 @@ export function StockPage() {
 
       {data.batches.length === 0 ? (
         <div className="rounded-2xl bg-white p-5">
-          <p className="font-semibold">No stock yet</p>
+          <p className="font-semibold">{t('stock.noStock')}</p>
           <p className="mt-1 text-sm text-[#5d6e62]">
-            Add your first batch to start tracking stock and sales.
+            {t('stock.noStockHelp')}
           </p>
           {!isFormOpen && (
             <button
@@ -212,7 +220,7 @@ export function StockPage() {
               onClick={() => setIsFormOpen(true)}
               className="mt-4 min-h-12 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white"
             >
-              Add your first batch
+              {t('stock.addFirst')}
             </button>
           )}
           {!isFormOpen && (
@@ -222,7 +230,7 @@ export function StockPage() {
               onClick={() => void createSampleBatch()}
               className="mt-2 min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b] disabled:opacity-50"
             >
-              {isCreating ? 'Adding sample…' : 'Try a sample packing list'}
+              {isCreating ? t('stock.sampleAdding') : t('stock.sample')}
             </button>
           )}
         </div>
@@ -230,7 +238,7 @@ export function StockPage() {
         <>
           <div
             className="grid grid-cols-2 rounded-xl bg-[#e7ece7] p-1"
-            aria-label="Filter batches"
+            aria-label={t('stock.filter')}
           >
             <button
               type="button"
@@ -242,7 +250,7 @@ export function StockPage() {
                   : 'text-[#5d6e62]'
               }`}
             >
-              In stock ({inStockCount})
+              {t('stock.inStock', { count: inStockCount })}
             </button>
             <button
               type="button"
@@ -254,15 +262,15 @@ export function StockPage() {
                   : 'text-[#5d6e62]'
               }`}
             >
-              Sold out ({soldOutCount})
+              {t('stock.soldOut', { count: soldOutCount })}
             </button>
           </div>
 
           {visibleBatches.length === 0 ? (
             <p className="rounded-2xl bg-white p-5 text-sm text-[#5d6e62]">
               {filter === 'inStock'
-                ? 'No batches have stock left.'
-                : 'No sold-out batches yet.'}
+                ? t('stock.noBatchesLeft')
+                : t('stock.noSoldOut')}
             </p>
           ) : (
             <ul className="space-y-3">
@@ -281,20 +289,24 @@ export function StockPage() {
                       <span className="font-bold">{batch.name}</span>
                       {isSlow && (
                         <span className="shrink-0 rounded-full bg-[#fff4d6] px-2 py-1 text-xs font-semibold text-[#704b00]">
-                          Slow stock
+                          {t('stock.slow')}
                         </span>
                       )}
                     </span>
                     <span className="mt-1 block text-sm text-[#5d6e62]">
                       {summary.remainingQuantity}{' '}
-                      {unitLabel(batch.unit, summary.remainingQuantity)} left
+                      {unitLabel(batch.unit, summary.remainingQuantity, t)}{' '}
+                      {t('stock.left', { count: summary.remainingQuantity })}
                     </span>
                     <span className="mt-3 block text-sm text-[#5d6e62]">
-                      {summary.soldQuantity} of {summary.totalQuantity} sold
+                      {t('stock.soldProgress', {
+                        sold: summary.soldQuantity,
+                        total: summary.totalQuantity,
+                      })}
                     </span>
                     <span
                       role="progressbar"
-                      aria-label={`${batch.name} sold`}
+                      aria-label={t('stock.batchSold', { name: batch.name })}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(summary.percentSold)}
@@ -308,7 +320,7 @@ export function StockPage() {
                       />
                     </span>
                     <span className="mt-2 flex min-h-12 items-center justify-between border-t border-[#edf1ed] pt-2 font-semibold text-[#087f4b]">
-                      <span>View batch details</span>
+                      <span>{t('stock.viewDetails')}</span>
                       <span aria-hidden="true">›</span>
                     </span>
                   </Link>
@@ -316,8 +328,7 @@ export function StockPage() {
                     to={`/stock/${batch.id}/packing-list`}
                     className="mt-1 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
                   >
-                    {items.length} packing-list{' '}
-                    {items.length === 1 ? 'item' : 'items'}
+                    {t('stock.packingItems', { count: items.length })}
                   </Link>
                 </li>
               ))}
@@ -334,15 +345,15 @@ export function StockPage() {
               onClick={() => setIsFormOpen(true)}
               className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
             >
-              + Add batch
+              {t('stock.addBatch')}
             </button>
           )}
           <p className="text-sm text-[#5d6e62]">
-            Slow stock means no sale in the last {SLOW_STOCK_DAYS} days.
+            {t('stock.slowHelp', { days: SLOW_STOCK_DAYS })}
           </p>
           {data.items.length > 0 && (
             <p className="text-sm font-semibold text-[#19291f]">
-              Items at buying price:{' '}
+              {t('stock.itemsAtBp')}{' '}
               {formatKes(
                 data.items.reduce(
                   (sum, item) =>
