@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppPreferences } from './appPreferencesContext'
+import { PinSettings } from './PinSettings'
+import { YourDataSection } from './YourDataSection'
+import { createFeedbackUrl } from './feedback'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -75,6 +78,19 @@ export function SettingsPage() {
           </span>
         </span>
       </label>
+      <PinSettings />
+      <YourDataSection />
+      <a
+        href={createFeedbackUrl(
+          import.meta.env.VITE_FEEDBACK_WHATSAPP_NUMBER,
+          t('settings.feedbackMessage'),
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#087f4b] px-4 text-center font-semibold text-white"
+      >
+        {t('settings.sendFeedback')}
+      </a>
     </section>
   )
 }

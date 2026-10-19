@@ -120,6 +120,10 @@ describe('item-level and incoming-delivery database migrations', () => {
     })
     expect(await upgradedDatabase.incomingDeliveries.count()).toBe(0)
     expect(await upgradedDatabase.incomingDeliveryItems.count()).toBe(0)
+    expect(upgradedDatabase.tables.map((table) => table.name)).toContain(
+      'debtPayments',
+    )
+    expect(await upgradedDatabase.debtPayments.count()).toBe(0)
     expect(await upgradedDatabase.expenses.count()).toBe(1)
     expect(await upgradedDatabase.ownerWithdrawals.get(1)).toMatchObject({
       amount: 500,

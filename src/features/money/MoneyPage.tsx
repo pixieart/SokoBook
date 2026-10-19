@@ -124,6 +124,12 @@ function MoneyRecordForm({
           </label>
         )}
       </div>
+      <Link
+        to="/money/debts"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-3 font-semibold text-[#087f4b]"
+      >
+        {t('debts.title')}
+      </Link>
       <label className="block text-sm font-semibold text-[#5d6e62]">
         {t('money.amount')}
         <input

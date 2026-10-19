@@ -25,6 +25,11 @@ const MoneyPage = lazy(() =>
     default: module.MoneyPage,
   })),
 )
+const DebtsPage = lazy(() =>
+  import('./features/money/DebtsPage').then((module) => ({
+    default: module.DebtsPage,
+  })),
+)
 const StockPage = lazy(() =>
   import('./features/stock/StockPage').then((module) => ({
     default: module.StockPage,
@@ -108,6 +113,7 @@ function ApplicationShell() {
                 element={<PackingListPage />}
               />
               <Route path="/money" element={<MoneyPage />} />
+              <Route path="/money/debts" element={<DebtsPage />} />
               <Route
                 path="/money/monthly"
                 element={<MonthlyEvaluationPage />}

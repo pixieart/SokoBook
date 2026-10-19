@@ -6,11 +6,14 @@ import type {
   BatchItem,
   BatchItemChanges,
   BatchItemInput,
+  DebtPayment,
+  DebtPaymentChanges,
   IncomingDelivery,
   IncomingDeliveryItem,
   Expense,
   ExpenseChanges,
   NewBatch,
+  NewDebtPayment,
   NewExpense,
   NewOwnerWithdrawal,
   NewSale,
@@ -745,6 +748,7 @@ export function createRepositories(database: SokoBookDatabase) {
         database.batches,
         database.batchItems,
         database.sales,
+        database.debtPayments,
         async () => {
           const sale = requireRecord(
             await database.sales.get(id),
@@ -757,6 +761,25 @@ export function createRepositories(database: SokoBookDatabase) {
           const updatedSale = { ...sale, ...changes }
           validatePositiveQuantity(updatedSale.quantity)
           validateMoney(updatedSale.unitPrice, 'Unit price')
+          const activePayments = await database.debtPayments
+            .where('saleId')
+            .equals(id)
+            .filter((payment) => !payment.isDeleted)
+            .toArray()
+          const paidAmount = activePayments.reduce(
+            (total, payment) => total + payment.amount,
+            0,
+          )
+          if (
+            paidAmount > 0 &&
+            (updatedSale.paymentMethod !== 'credit' ||
+              getSaleTotal(updatedSale.quantity, updatedSale.unitPrice) <
+                paidAmount)
+          ) {
+            throw new Error(
+              'This credit sale has payments. Keep it as credit and do not reduce it below the amount paid.',
+            )
+          }
 
           const originalItem = requireRecord(
             await database.batchItems.get(sale.itemId),
@@ -819,6 +842,7 @@ export function createRepositories(database: SokoBookDatabase) {
         'rw',
         database.batchItems,
         database.sales,
+        database.debtPayments,
         async () => {
           const sale = requireRecord(
             await database.sales.get(id),
@@ -826,6 +850,16 @@ export function createRepositories(database: SokoBookDatabase) {
           )
           if (sale.isDeleted) {
             return
+          }
+          const hasPayments = await database.debtPayments
+            .where('saleId')
+            .equals(id)
+            .filter((payment) => !payment.isDeleted)
+            .count()
+          if (hasPayments > 0) {
+            throw new Error(
+              'This sale has debt payments. Keep it in your records.',
+            )
           }
           const item = requireRecord(
             await database.batchItems.get(sale.itemId),
@@ -841,6 +875,116 @@ export function createRepositories(database: SokoBookDatabase) {
 
     listSales(options: ListOptions = {}): Promise<Sale[]> {
       return listRecords(database.sales, options)
+    },
+
+    async createDebtPayment(input: NewDebtPayment): Promise<number> {
+      validateMoney(input.amount, 'Payment')
+      if (input.amount <= 0) {
+        throw new Error('Payment must be more than zero.')
+      }
+      return database.transaction(
+        'rw',
+        database.sales,
+        database.debtPayments,
+        async () => {
+          const sale = requireRecord(
+            await database.sales.get(input.saleId),
+            'Credit sale not found.',
+          )
+          if (sale.isDeleted || sale.paymentMethod !== 'credit') {
+            throw new Error(
+              'Payments can only be recorded for active credit sales.',
+            )
+          }
+          const payments = await database.debtPayments
+            .where('saleId')
+            .equals(sale.id)
+            .filter((payment) => !payment.isDeleted)
+            .toArray()
+          const paid = payments.reduce(
+            (total, payment) => total + payment.amount,
+            0,
+          )
+          if (input.amount > sale.total - paid) {
+            throw new Error('Payment is more than the amount still owed.')
+          }
+          return database.debtPayments.add({
+            ...input,
+            note: input.note.trim(),
+            isDeleted: false,
+          })
+        },
+      )
+    },
+
+    listDebtPayments(options: ListOptions = {}): Promise<DebtPayment[]> {
+      return database.debtPayments
+        .toArray()
+        .then((payments) =>
+          payments
+            .filter((payment) => options.includeDeleted || !payment.isDeleted)
+            .sort((left, right) => right.date.getTime() - left.date.getTime()),
+        )
+    },
+
+    async updateDebtPayment(
+      id: number,
+      changes: DebtPaymentChanges,
+    ): Promise<void> {
+      if (changes.amount !== undefined) {
+        validateMoney(changes.amount, 'Payment')
+        if (changes.amount <= 0) {
+          throw new Error('Payment must be more than zero.')
+        }
+      }
+      await database.transaction(
+        'rw',
+        database.sales,
+        database.debtPayments,
+        async () => {
+          const payment = requireRecord(
+            await database.debtPayments.get(id),
+            'Payment not found.',
+          )
+          if (payment.isDeleted) {
+            throw new Error('Deleted payments cannot be edited.')
+          }
+          const sale = requireRecord(
+            await database.sales.get(payment.saleId),
+            'Credit sale not found.',
+          )
+          const payments = await database.debtPayments
+            .where('saleId')
+            .equals(sale.id)
+            .filter((record) => !record.isDeleted)
+            .toArray()
+          const paidExcludingThis = payments
+            .filter((record) => record.id !== id)
+            .reduce((total, record) => total + record.amount, 0)
+          if (
+            paidExcludingThis + (changes.amount ?? payment.amount) >
+            sale.total
+          ) {
+            throw new Error('Payment is more than the amount still owed.')
+          }
+          await database.debtPayments.update(id, {
+            ...changes,
+            ...(changes.note === undefined
+              ? {}
+              : { note: changes.note.trim() }),
+          })
+        },
+      )
+    },
+
+    async softDeleteDebtPayment(id: number): Promise<void> {
+      const payment = requireRecord(
+        await database.debtPayments.get(id),
+        'Payment not found.',
+      )
+      if (!payment.isDeleted) {
+        await database.debtPayments.update(id, { isDeleted: true })
+      }
     },
 
     async markRestockOrdered(input: NewRestockOrder): Promise<number> {
@@ -974,6 +1118,10 @@ export const {
   updateSale,
   softDeleteSale,
   listSales,
+  createDebtPayment,
+  listDebtPayments,
+  updateDebtPayment,
+  softDeleteDebtPayment,
   markRestockOrdered,
   listRestockOrders,
   createExpense,
@@ -996,5 +1144,6 @@ export type {
   Expense,
   OwnerWithdrawal,
   Sale,
+  DebtPayment,
   Settings,
 } from './types'

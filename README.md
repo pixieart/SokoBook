@@ -1,40 +1,122 @@
 # Soko Book
 
-Offline-first mobile bookkeeping for clothes traders. **Jua faida yako.**
+**Jua faida yako** — know your profit.
 
-## Getting started
+Soko Book is an offline-first mobile bookkeeping app for small and wholesale
+clothes traders in Gikomba, Nairobi. It helps traders track stock, sales, cash,
+expenses, and credit without relying on a network connection or a server.
+
+## The problem
+
+Busy traders often need to keep track of changing stock, buying and selling
+prices, daily sales, expenses, and customer debts while working with weak
+internet and little time for paperwork. Soko Book brings those records together
+on the phone and makes them available offline.
+
+## Who it is for
+
+Small and wholesale clothes traders, including traders buying and selling stock
+at Gikomba Market in Nairobi. The interface is designed for phones, large touch
+targets, short forms, and plain English and Kiswahili.
+
+## Features
+
+- Offline-first installable PWA; business records stay in local browser storage.
+- Batches, item-level stock, packing-list entry and import, and receiving.
+- Fast sales entry with cash, M-Pesa, and credit payment options.
+- General stock, margins, slow-moving stock, and restock tracking.
+- Weekly money summaries and monthly business evaluation.
+- Customer-grouped credit balances with partial debt payments.
+- Optional PIN lock, full JSON backup/restore, and CSV export.
+- English and Kiswahili, larger text option, and install/offline indicators.
+- WhatsApp feedback link; no third-party analytics.
+
+## Technology
+
+- React, TypeScript, and Vite
+- Tailwind CSS and React Router
+- Dexie with IndexedDB for on-device business data
+- `vite-plugin-pwa` for the service worker and installable app shell
+- i18next / react-i18next for English and Kiswahili
+- Vitest, ESLint, and Prettier
+
+## Run locally
+
+Requirements: Node.js 22.12+ (or a compatible current Node.js release) and npm.
 
 ```sh
 npm install
+Copy-Item .env.example .env
+# Optional: set VITE_FEEDBACK_WHATSAPP_NUMBER to a country-code number,
+# digits only, such as 254712345678.
 npm run dev
 ```
 
-## Checks
+To verify before a release:
 
 ```sh
-npm run build
+npm test -- --run
 npm run lint
-npm test
 npm run format:check
+npm run build
+npm run preview
 ```
 
-## Project structure
+The production files are written to `dist/`. The preview server lets you check
+the production build locally, including the PWA assets.
 
-- `src/db` — local IndexedDB database (Dexie), batch-item stock, sale transactions, and profit/stock calculations
-- `src/features/stock` — stock screens
-- `src/features/sales` — sales screens
-- `src/features/money` — money screens
-- `src/components` — shared UI components
-- `src/i18n` — locale and KES formatting helpers
+## Deploy as a static site
 
-The production build precaches the app shell for offline use through its service worker.
+The app uses browser-side routes. The repository includes rewrite rules for
+both providers so direct visits and refreshes on nested routes return the app
+shell.
 
-Existing batch and sale records are upgraded to item-level stock on the next app launch; each prior batch becomes a `Whole bale` item.
+### Vercel
 
-The database exposes profit per piece, margin, markup, batch profit, and stock value at buying and selling prices. Margin is the part of the selling price that is profit.
+1. Import this repository into Vercel.
+2. Use the Vite defaults: build command `npm run build`, output directory
+   `dist`, and no install command override.
+3. In Project Settings → Environment Variables, add
+   `VITE_FEEDBACK_WHATSAPP_NUMBER` with your WhatsApp number in international
+   format, digits only (for example `254712345678`). The included
+   `vercel.json` handles client-side route rewrites.
+4. Deploy, then test a nested route, offline launch after the first visit, and
+   installation on a phone.
 
-Packing lists can be entered by hand or imported from CSV and Excel files. Column choices are remembered on the device, invalid rows are shown before import, and paper-list photos stay in local IndexedDB storage. Download the CSV template from a batch's packing-list screen.
+### Netlify
 
-The Stock screen lets you add batches, track sold and remaining quantities, filter in-stock and sold-out batches, and highlight batches without a sale in the last 14 days. Open a batch to review its sales and realized profit.
+1. Import this repository into Netlify.
+2. Set build command `npm run build` and publish directory `dist`.
+3. In Site configuration → Environment variables, add
+   `VITE_FEEDBACK_WHATSAPP_NUMBER` with your WhatsApp number in international
+   format, digits only (for example `254712345678`). The `public/_redirects`
+   file is copied to the build output and handles client-side routes.
+4. Deploy, then test a nested route, offline launch after the first visit, and
+   installation on a phone.
 
-The General stock screen groups all active items by category, supports search plus low-stock and slow-moving filters, and shows remaining stock values and expected profit.
+The number is optional. Without it, the feedback link opens WhatsApp's contact
+chooser with the message filled in. Vite embeds this public number in the
+client-side build; do not put credentials or secrets in `VITE_*` variables.
+Feedback is only sent if the user chooses to open WhatsApp. The app does not
+include third-party analytics.
+
+## Screenshots
+
+Replace these placeholders with screenshots from a test/demo account. Do not
+include a trader's real names, phone numbers, or business records without
+permission.
+
+| Home             | Sell             | Stock            |
+| ---------------- | ---------------- | ---------------- |
+| _Add screenshot_ | _Add screenshot_ | _Add screenshot_ |
+
+| Money            | Debts            | Settings         |
+| ---------------- | ---------------- | ---------------- |
+| _Add screenshot_ | _Add screenshot_ | _Add screenshot_ |
+
+## Results and case study
+
+- **Trader feedback:** _Add findings after testing with permission._
+- **Tasks completed / time saved:** _Add measured results; do not estimate._
+- **Offline and low-end phone testing:** _Add device, browser, and results._
+- **Deployment URL:** _Add the production URL after deployment._

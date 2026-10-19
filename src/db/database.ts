@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   Batch,
   BatchItem,
+  DebtPayment,
   Expense,
   IncomingDelivery,
   IncomingDeliveryItem,
@@ -41,6 +42,7 @@ export class SokoBookDatabase extends Dexie {
   incomingDeliveryItems!: EntityTable<IncomingDeliveryItem, 'id'>
   supplierImportPreferences!: EntityTable<StoredSupplierImportPreferences, 'id'>
   restockOrders!: EntityTable<RestockOrder, 'id'>
+  debtPayments!: EntityTable<DebtPayment, 'id'>
 
   constructor(name = 'soko-book') {
     super(name)
@@ -221,6 +223,26 @@ export class SokoBookDatabase extends Dexie {
           })
         }
       })
+
+    this.version(8).stores({
+      batches: '++id, isDeleted, buyDate',
+      batchItems:
+        '++id, batchId, isDeleted, [supplierKey+supplierSection+supplierCode]',
+      sales: '++id, date, batchId, itemId, isDeleted',
+      expenses: '++id, date, category, isDeleted',
+      ownerWithdrawals: '++id, date, isDeleted',
+      settings: 'id, isDeleted',
+      packingListPhotos: '++id, batchId, createdAt',
+      packingListMappings: 'id',
+      incomingDeliveries:
+        '++id, date, supplierKey, status, fingerprint, isDeleted',
+      incomingDeliveryItems: '++id, deliveryId, matchedItemId',
+      restockOrders: '++id, itemId, status, orderedAt',
+      supplierImportPreferences: 'id, supplierKey',
+      debtPayments: '++id, saleId, date, isDeleted',
+      stock: '++id',
+      money: '++id',
+    })
   }
 }
 

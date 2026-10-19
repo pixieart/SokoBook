@@ -132,6 +132,15 @@ export interface Sale {
   isDeleted: boolean
 }
 
+export interface DebtPayment {
+  id: number
+  saleId: number
+  date: Date
+  amount: number
+  note: string
+  isDeleted: boolean
+}
+
 export type NewSale = Omit<
   Sale,
   | 'id'
@@ -140,6 +149,10 @@ export type NewSale = Omit<
   | 'listPrice'
   | 'buyingPriceAtSale'
   | 'categoryAtSale'
+>
+export type NewDebtPayment = Omit<DebtPayment, 'id' | 'isDeleted'>
+export type DebtPaymentChanges = Partial<
+  Omit<DebtPayment, 'id' | 'saleId' | 'isDeleted'>
 >
 export type SaleChanges = Partial<
   Omit<

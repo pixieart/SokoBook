@@ -1,9 +1,10 @@
 import { liveQuery } from 'dexie'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { repositories } from '../db'
 import type { Settings } from '../db'
+import { hashPin, verifyPin } from '../db/pin'
 import { PreferencesContext } from './appPreferencesContext'
 
 type Language = Settings['language']
@@ -15,6 +16,10 @@ export function AppPreferences({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [language, setCurrentLanguage] = useState<Language>('en')
   const [largerText, setCurrentLargerText] = useState(false)
+  const [isUnlocked, setIsUnlocked] = useState(true)
+  const [pinError, setPinError] = useState<string | null>(null)
+  const previousPin = useRef<string | undefined>(undefined)
+  const hasLoadedSettings = useRef(false)
 
   useEffect(() => {
     const subscription = liveQuery(() => repositories.listSettings()).subscribe(
@@ -25,6 +30,14 @@ export function AppPreferences({ children }: { children: ReactNode }) {
           const nextLanguage = nextSettings?.language ?? 'en'
           setCurrentLanguage(nextLanguage)
           setCurrentLargerText(nextSettings?.largerText ?? false)
+          if (
+            !hasLoadedSettings.current ||
+            previousPin.current !== nextSettings?.pin
+          ) {
+            setIsUnlocked(!nextSettings?.pin)
+            previousPin.current = nextSettings?.pin
+            hasLoadedSettings.current = true
+          }
           void i18n.changeLanguage(nextLanguage)
           setIsReady(true)
           setError(null)
@@ -84,6 +97,30 @@ export function AppPreferences({ children }: { children: ReactNode }) {
     setCurrentLargerText(enabled)
   }
 
+  async function setPin(pin: string | undefined) {
+    await persist({ pin: pin ? await hashPin(pin) : undefined })
+  }
+
+  async function unlock(pin: string): Promise<boolean> {
+    if (!settings?.pin) {
+      setIsUnlocked(true)
+      return true
+    }
+    try {
+      const matches = await verifyPin(pin, settings.pin)
+      if (matches) {
+        setIsUnlocked(true)
+        setPinError(null)
+      } else {
+        setPinError(t('settings.pinIncorrect'))
+      }
+      return matches
+    } catch {
+      setPinError(t('settings.pinInvalid'))
+      return false
+    }
+  }
+
   if (!isReady) {
     return (
       <p className="p-6" role="status">
@@ -97,15 +134,93 @@ export function AppPreferences({ children }: { children: ReactNode }) {
       value={{
         language,
         largerText,
+        hasPin: Boolean(settings?.pin),
+        isUnlocked,
         isReady,
         error,
         chooseLanguage,
         setLanguage,
         setLargerText,
+        setPin,
+        unlock,
       }}
     >
-      {!settings ? <FirstLanguageChoice onChoose={chooseLanguage} /> : children}
+      {!settings ? (
+        <FirstLanguageChoice onChoose={chooseLanguage} />
+      ) : settings.pin && !isUnlocked ? (
+        <PinLockScreen error={pinError} onUnlock={unlock} />
+      ) : (
+        children
+      )}
     </PreferencesContext.Provider>
+  )
+}
+
+function PinLockScreen({
+  error,
+  onUnlock,
+}: {
+  error: string | null
+  onUnlock: (pin: string) => Promise<boolean>
+}) {
+  const { t } = useTranslation()
+  const [pin, setPin] = useState('')
+  const [isChecking, setIsChecking] = useState(false)
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setIsChecking(true)
+    try {
+      await onUnlock(pin)
+      setPin('')
+    } finally {
+      setIsChecking(false)
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-8">
+      <form
+        onSubmit={(event) => void submit(event)}
+        className="w-full space-y-5 rounded-2xl bg-white p-6"
+      >
+        <p className="font-semibold text-[#087f4b]">
+          Soko Book · Jua faida yako
+        </p>
+        <h1 className="text-2xl font-bold">{t('settings.unlockTitle')}</h1>
+        <label className="block font-medium">
+          {t('settings.pinLabel')}
+          <input
+            type="password"
+            inputMode="numeric"
+            autoComplete="current-password"
+            pattern="[0-9]{4,6}"
+            maxLength={6}
+            value={pin}
+            onChange={(event) =>
+              setPin(event.target.value.replace(/\D/g, '').slice(0, 6))
+            }
+            className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] px-3 text-lg tracking-[0.4em]"
+            required
+          />
+        </label>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]"
+          >
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={isChecking || pin.length < 4}
+          className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+        >
+          {isChecking ? t('settings.checkingPin') : t('settings.unlock')}
+        </button>
+      </form>
+    </main>
   )
 }
 
