@@ -1,9 +1,90 @@
 @import 'tailwindcss';
 
+/* Self-hosted so the app keeps its type offline. Files live in public/fonts. */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/public-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/public-sans-latin-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-700.woff2') format('woff2');
+}
+
+/*
+ * Brand tokens. Values are the existing palette, so utilities such as
+ * `bg-brand-500`, `text-muted`, or `border-line` render exactly what the
+ * hardcoded hex colors used to. Text/background pairs meet WCAG AA (4.5:1).
+ */
+@theme {
+  --font-sans:
+    'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --font-display: 'Space Grotesk', 'Public Sans', system-ui, sans-serif;
+
+  /* Brand green. */
+  --color-brand-50: #eef7f2;
+  --color-brand-100: #e5f2eb;
+  --color-brand-200: #a6e2bd;
+  --color-brand-400: #2f9d68;
+  --color-brand-500: #087f4b;
+  --color-brand-600: #066139;
+  --color-brand-700: #054d2d;
+  --color-brand-800: #0a3524;
+  --color-brand-900: #072317;
+
+  /* Lime spark. Surface only: pair with --color-on-accent for text. */
+  --color-accent-lime: #c8f169;
+  --color-accent-lime-700: #9ccc3f;
+  --color-on-accent: #0a3524;
+
+  /* Neutral surfaces and text. */
+  --color-ink: #19291f;
+  --color-ink-soft: #3d4d43;
+  --color-muted: #5d6e62;
+  --color-canvas: #f3f6f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fbfcfa;
+  --color-line: #dfe7df;
+  --color-line-strong: #d5dfd7;
+  --color-line-soft: #edf1ed;
+  --color-line-track: #e7ece7;
+
+  /* Feedback colors. */
+  --color-warning-surface: #fff4d6;
+  --color-warning-text: #704b00;
+  --color-warning: #e6b85c;
+  --color-danger-surface: #fff0e6;
+  --color-danger-text: #8a3d00;
+  --color-danger: #8a3d00;
+}
+
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #19291f;
-  background: #f3f6f2;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,6 +99,13 @@ body {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 html.large-text {
   font-size: 1.125rem;
 }
@@ -25,4 +113,63 @@ html.large-text {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Home header banner. The art is a 3000x1000 (3:1) composition, so the band
+ * always keeps exactly that ratio against its own width: no cropping, no
+ * letterbox gaps, on any screen. It is capped by the content column width in
+ * App.tsx, which keeps it a header on desktop instead of a hero.
+ */
+.home-banner {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  background-color: #f4f6f2;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-image: url('/soko-book-banner.png');
+}
+
+/*
+ * AVIF/WebP picks. type() was omitted on purpose: the CSS minifier rewrites
+ * `url(...) type(...) 1x` into `url(...) 1x type(...)`, an order Chrome
+ * rejects, which silently blanked the banner. Without type(), every modern
+ * browser resolves image-set() by format support, and the PNG above remains
+ * the fallback where image-set() is unknown.
+ */
+.home-banner {
+  background-image: image-set(
+    url('/soko-book-banner.avif') 1x,
+    url('/soko-book-banner.webp') 1x
+  );
+}
+
+/*
+ * Gikomba market photo, used behind the Home hero. The gradient keeps the
+ * text at AA contrast on every part of the frame.
+ */
+.market-photo {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(10 53 36 / 0.55) 0%,
+      rgb(10 53 36 / 0.72) 45%,
+      rgb(7 35 23 / 0.92) 100%
+    ),
+    url('/Nairobi/2ee28cb4a17846453669271d4ae20b88.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Raised lime action button that breaks the top edge of the bottom nav. */
+.nav-fab {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-top: -1.75rem;
+  box-shadow:
+    0 10px 20px -6px rgb(10 53 36 / 0.45),
+    0 0 0 5px var(--color-surface);
 }

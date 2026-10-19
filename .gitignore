@@ -25,3 +25,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Supplier packing lists and other real business data
+*.xlsx
+
+# Temporary browser-automation checks and captures
+qa-*.mjs
+.qa-*.png
+*.log

@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AppPreferences } from './components/AppPreferences'
+import { AppNav } from './components/BottomNav'
 import { ConnectivityAndInstall } from './components/ConnectivityAndInstall'
 import { HomePage } from './components/HomePage'
 import { SettingsPage } from './components/SettingsPage'
@@ -66,83 +67,58 @@ export default function App() {
 
 function ApplicationShell() {
   const { t } = useTranslation()
-  const navigation = [
-    { to: '/', label: t('app.nav.home') },
-    { to: '/sales', label: t('app.nav.sell') },
-    { to: '/stock', label: t('app.nav.stock') },
-    { to: '/money', label: t('app.nav.money') },
-    { to: '/more', label: t('app.nav.more') },
-  ]
 
   return (
     <BrowserRouter>
-      <div className="mx-auto flex min-h-screen max-w-lg flex-col bg-[#f3f6f2]">
-        <header className="flex items-center gap-3 border-b border-[#dfe7df] bg-white px-5 py-4">
-          <img
-            src="/soko-book-logo.png"
-            alt=""
-            className="size-12 rounded-xl"
-            width="48"
-            height="48"
-          />
-          <div>
-            <p className="text-lg font-bold text-[#087f4b]">Soko Book</p>
-            <p className="text-sm text-[#5d6e62]">{t('app.slogan')}</p>
-          </div>
-        </header>
+      {/* Phone: one column. Tablet/desktop: sidebar beside a wider content area. */}
+      <div className="flex min-h-screen bg-canvas">
+        <AppNav />
 
-        <main className="flex-1 px-5 pb-24 pt-6">
-          <div className="mb-4">
-            <ConnectivityAndInstall />
-          </div>
-          <Suspense fallback={<p role="status">{t('app.loading')}</p>}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/sales" element={<SalesPage />} />
-              <Route path="/stock" element={<StockPage />} />
-              <Route path="/stock/general" element={<GeneralStockPage />} />
-              <Route path="/stock/restock" element={<RestockPage />} />
-              <Route path="/receiving" element={<IncomingDeliveriesPage />} />
-              <Route
-                path="/receiving/:deliveryId"
-                element={<IncomingDeliveriesPage />}
-              />
-              <Route path="/stock/:batchId" element={<BatchDetailPage />} />
-              <Route
-                path="/stock/:batchId/packing-list"
-                element={<PackingListPage />}
-              />
-              <Route path="/money" element={<MoneyPage />} />
-              <Route path="/money/debts" element={<DebtsPage />} />
-              <Route
-                path="/money/monthly"
-                element={<MonthlyEvaluationPage />}
-              />
-              <Route path="/more" element={<SettingsPage />} />
-              <Route path="*" element={<HomePage />} />
-            </Routes>
-          </Suspense>
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* The sidebar carries the brand on tablet/desktop, so the banner
+              is a phone-only header. */}
+          <header className="border-b border-line bg-surface md:hidden">
+            <h1 className="sr-only">Soko Book</h1>
+            <div
+              role="img"
+              aria-label={`Soko Book — ${t('app.slogan')}`}
+              className="home-banner"
+            />
+          </header>
 
-        <nav
-          aria-label={t('app.nav.main')}
-          className="fixed inset-x-0 bottom-0 mx-auto grid max-w-lg grid-cols-5 border-t border-[#dfe7df] bg-white px-2 pb-[env(safe-area-inset-bottom)]"
-        >
-          {navigation.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) =>
-                `flex min-h-12 items-center justify-center rounded-lg text-sm font-semibold ${
-                  isActive ? 'text-[#087f4b]' : 'text-[#5d6e62]'
-                }`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-28 pt-6 md:px-8 md:pb-10">
+            <div className="mb-4">
+              <ConnectivityAndInstall />
+            </div>
+            <Suspense fallback={<p role="status">{t('app.loading')}</p>}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/sales" element={<SalesPage />} />
+                <Route path="/stock" element={<StockPage />} />
+                <Route path="/stock/general" element={<GeneralStockPage />} />
+                <Route path="/stock/restock" element={<RestockPage />} />
+                <Route path="/receiving" element={<IncomingDeliveriesPage />} />
+                <Route
+                  path="/receiving/:deliveryId"
+                  element={<IncomingDeliveriesPage />}
+                />
+                <Route path="/stock/:batchId" element={<BatchDetailPage />} />
+                <Route
+                  path="/stock/:batchId/packing-list"
+                  element={<PackingListPage />}
+                />
+                <Route path="/money" element={<MoneyPage />} />
+                <Route path="/money/debts" element={<DebtsPage />} />
+                <Route
+                  path="/money/monthly"
+                  element={<MonthlyEvaluationPage />}
+                />
+                <Route path="/more" element={<SettingsPage />} />
+                <Route path="*" element={<HomePage />} />
+              </Routes>
+            </Suspense>
+          </main>
+        </div>
       </div>
     </BrowserRouter>
   )

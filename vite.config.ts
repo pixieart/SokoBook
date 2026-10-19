@@ -40,7 +40,10 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: [
+          '**/*.{js,css,html,ico,png,svg,webp,avif,webmanifest}',
+          'fonts/*.woff2',
+        ],
         clientsClaim: true,
       },
     }),
