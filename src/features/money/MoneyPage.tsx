@@ -13,6 +13,7 @@ import type {
 import { formatKes } from '../../i18n/formatKes'
 import { useAppPreferences } from '../../components/appPreferencesContext'
 import { calculateWeeklySummary, getWeekToDateRange } from './weeklySummary'
+import { DailySalesChart } from './DailySalesChart'
 
 type MoneyEditor =
   | { kind: 'expense'; record?: Expense }
@@ -239,10 +240,6 @@ export function MoneyPage() {
     Number.isFinite(payTarget) && payTarget > 0
       ? Math.min(100, (summary.withdrawals / payTarget) * 100)
       : 0
-  const dailyMaximum = Math.max(
-    1,
-    ...summary.dailySales.map((day) => day.total),
-  )
   const weekExpenses = data.expenses.filter(
     (expense) =>
       expense.date >= range.start &&
@@ -495,33 +492,7 @@ export function MoneyPage() {
 
       <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">{t('money.daily')}</h2>
-        <div
-          role="img"
-          aria-label={t('money.dailyChart')}
-          className="space-y-2"
-        >
-          {summary.dailySales.map((day) => (
-            <div
-              key={day.date.toISOString()}
-              className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-2 text-sm"
-            >
-              <span className="text-muted">
-                {dayLabel(day.date, { weekday: 'short' }, i18n.language)}
-              </span>
-              <div className="h-6 overflow-hidden rounded-full bg-line-soft">
-                <div
-                  className="h-full rounded-full bg-brand-500"
-                  style={{
-                    width: `${day.total === 0 ? 0 : Math.max(5, (day.total / dailyMaximum) * 100)}%`,
-                  }}
-                />
-              </div>
-              <span className="min-w-20 text-right font-semibold">
-                {formatKes(day.total)}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DailySalesChart days={summary.dailySales} language={i18n.language} />
       </section>
 
       <section className="space-y-3 rounded-2xl bg-surface p-4">
