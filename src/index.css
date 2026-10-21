@@ -79,6 +79,10 @@
   --color-danger-surface: #fff0e6;
   --color-danger-text: #8a3d00;
   --color-danger: #8a3d00;
+  /* Row-level error text, slightly darker than danger-text for density. */
+  --color-danger-strong: #713600;
+  /* Success text on brand-100; deeper than brand-600 for small type. */
+  --color-success-text: #145c39;
 }
 
 :root {

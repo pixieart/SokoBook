@@ -84,7 +84,7 @@ export function SellForm({
           <button
             type="button"
             onClick={onCancelEdit}
-            className="min-h-12 rounded-lg px-3 font-semibold text-[#087f4b]"
+            className="min-h-12 rounded-lg px-3 font-semibold text-brand-500"
           >
             {t('sale.editCancel')}
           </button>
@@ -94,7 +94,7 @@ export function SellForm({
       <div>
         <label
           htmlFor="item-search"
-          className="mb-2 block text-sm font-medium text-[#5d6e62]"
+          className="mb-2 block text-sm font-medium text-muted"
         >
           {t('sale.whatSold')}
         </label>
@@ -104,14 +104,14 @@ export function SellForm({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t('sale.search')}
-          className="mb-2 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-4 outline-none focus:border-[#087f4b] focus:ring-2 focus:ring-[#087f4b]/20"
+          className="mb-2 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
         />
         {filteredItems.length > 0 ? (
           <select
             aria-label={t('sale.choose')}
             value={selectedItemId ?? ''}
             onChange={(event) => onItemChange(Number(event.target.value))}
-            className="min-h-16 w-full rounded-2xl border-2 border-[#087f4b] bg-[#e5f2eb] px-4 py-3 font-semibold outline-none focus:ring-2 focus:ring-[#087f4b]/20"
+            className="min-h-16 w-full rounded-2xl border-2 border-brand-500 bg-brand-100 px-4 py-3 font-semibold outline-none focus:ring-2 focus:ring-brand-500/20"
           >
             <option value="" disabled>
               {t('sale.choose')}
@@ -139,14 +139,14 @@ export function SellForm({
             })}
           </select>
         ) : (
-          <p className="rounded-xl bg-white p-4 text-sm text-[#5d6e62]">
+          <p className="rounded-xl bg-surface p-4 text-sm text-muted">
             {items.length === 0 ? t('sale.noStock') : t('sale.noMatch')}
           </p>
         )}
       </div>
 
       {selectedItem && (
-        <div className="rounded-2xl border border-[#dfe7df] bg-white p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <p className="text-lg font-bold">
             {selectedItem.code
               ? selectedItem.name && selectedItem.name !== selectedItem.code
@@ -154,7 +154,7 @@ export function SellForm({
                 : selectedItem.code
               : selectedItem.name}
           </p>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#5d6e62]">
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
             <span>BP {formatKes(selectedItem.buyingPrice)}</span>
             <span>SP {formatKes(selectedItem.sellingPrice)}</span>
             <span>{selectedItem.quantityRemaining} pieces left</span>
@@ -165,7 +165,7 @@ export function SellForm({
       <div>
         <label
           htmlFor="sale-quantity"
-          className="mb-2 block text-sm font-medium text-[#5d6e62]"
+          className="mb-2 block text-sm font-medium text-muted"
         >
           {t('sale.howMany')}
         </label>
@@ -177,7 +177,7 @@ export function SellForm({
             onClick={() =>
               onQuantityChange(String(Math.max(1, saleQuantity - 1)))
             }
-            className="size-14 rounded-full border border-[#d5dfd7] bg-white text-2xl font-medium disabled:opacity-40"
+            className="size-14 rounded-full border border-line-strong bg-surface text-2xl font-medium disabled:opacity-40"
           >
             −
           </button>
@@ -202,13 +202,13 @@ export function SellForm({
               saleQuantity >= availableQuantity
             }
             onClick={() => onQuantityChange(String(saleQuantity + 1))}
-            className="size-14 rounded-full border border-[#d5dfd7] bg-white text-2xl font-medium disabled:opacity-40"
+            className="size-14 rounded-full border border-line-strong bg-surface text-2xl font-medium disabled:opacity-40"
           >
             +
           </button>
         </div>
         {selectedItem && (
-          <p className="mt-2 text-center text-sm text-[#5d6e62]">
+          <p className="mt-2 text-center text-sm text-muted">
             {t('sale.left', { count: selectedItem.quantityRemaining })}
           </p>
         )}
@@ -217,7 +217,7 @@ export function SellForm({
       <div>
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-sm font-medium text-[#5d6e62]">
+            <p className="text-sm font-medium text-muted">
               {t('sale.priceEach')}
             </p>
             <p className="text-xl font-bold">{formatKes(Number(price) || 0)}</p>
@@ -226,7 +226,7 @@ export function SellForm({
             <button
               type="button"
               onClick={onChangePrice}
-              className="min-h-12 rounded-xl border border-[#087f4b] px-4 font-semibold text-[#087f4b]"
+              className="min-h-12 rounded-xl border border-brand-500 px-4 font-semibold text-brand-500"
             >
               {t('sale.changePrice')}
             </button>
@@ -234,7 +234,7 @@ export function SellForm({
             <button
               type="button"
               onClick={onUseListedPrice}
-              className="min-h-12 rounded-xl px-3 font-semibold text-[#087f4b]"
+              className="min-h-12 rounded-xl px-3 font-semibold text-brand-500"
             >
               {t('sale.useSp')}
             </button>
@@ -253,7 +253,7 @@ export function SellForm({
               inputMode="numeric"
               value={price}
               onChange={(event) => onPriceChange(event.target.value)}
-              className="min-h-14 w-full rounded-2xl border border-[#d5dfd7] bg-white px-4 text-xl font-bold outline-none focus:border-[#087f4b] focus:ring-2 focus:ring-[#087f4b]/20"
+              className="min-h-14 w-full rounded-2xl border border-line-strong bg-surface px-4 text-xl font-bold outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
             <div className="flex gap-2">
               {[50, 100, 200].map((amount) => (
@@ -261,7 +261,7 @@ export function SellForm({
                   key={amount}
                   type="button"
                   onClick={() => onApplyDiscount(amount)}
-                  className="min-h-12 flex-1 rounded-xl border border-[#d5dfd7] bg-white font-semibold"
+                  className="min-h-12 flex-1 rounded-xl border border-line-strong bg-surface font-semibold"
                 >
                   −{formatKes(amount)}
                 </button>
@@ -272,7 +272,7 @@ export function SellForm({
         {selectedItem && Number(price) < selectedItem.buyingPrice && (
           <p
             role="alert"
-            className="mt-2 rounded-xl bg-[#fff0e6] p-3 text-sm font-semibold text-[#8a3d00]"
+            className="mt-2 rounded-xl bg-danger-surface p-3 text-sm font-semibold text-danger-text"
           >
             {t('sale.warningBelowBp', {
               price: formatKes(selectedItem.buyingPrice),
@@ -282,7 +282,7 @@ export function SellForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-[#5d6e62]">
+        <legend className="mb-2 text-sm font-medium text-muted">
           {t('sale.paidBy')}
         </legend>
         <div className="grid grid-cols-3 gap-2">
@@ -294,8 +294,8 @@ export function SellForm({
               onClick={() => onPaymentChange(value)}
               className={`min-h-12 rounded-2xl border px-2 font-semibold ${
                 paymentMethod === value
-                  ? 'border-[#087f4b] bg-[#087f4b] text-white'
-                  : 'border-[#d5dfd7] bg-white text-[#19291f]'
+                  ? 'border-brand-500 bg-brand-500 text-white'
+                  : 'border-line-strong bg-surface text-ink'
               }`}
             >
               {t(`sale.payment.${value}`)}
@@ -308,7 +308,7 @@ export function SellForm({
         <div>
           <label
             htmlFor="customer-name"
-            className="mb-2 block text-sm font-medium text-[#5d6e62]"
+            className="mb-2 block text-sm font-medium text-muted"
           >
             {t('sale.customerLabel')}
           </label>
@@ -319,20 +319,20 @@ export function SellForm({
             value={customerName}
             onChange={(event) => onCustomerNameChange(event.target.value)}
             placeholder={t('sale.customer')}
-            className="min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-4 outline-none focus:border-[#087f4b] focus:ring-2 focus:ring-[#087f4b]/20"
+            className="min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
           />
         </div>
       )}
 
-      <div className="flex min-h-16 items-center justify-between rounded-2xl bg-white px-4">
-        <span className="text-sm text-[#5d6e62]">{t('sale.total')}</span>
+      <div className="flex min-h-16 items-center justify-between rounded-2xl bg-surface px-4">
+        <span className="text-sm text-muted">{t('sale.total')}</span>
         <span className="text-2xl font-bold">{formatKes(total)}</span>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-[#fff0e6] p-3 text-sm font-medium text-[#8a3d00]"
+          className="rounded-xl bg-danger-surface p-3 text-sm font-medium text-danger-text"
         >
           {error}
         </p>
@@ -347,7 +347,7 @@ export function SellForm({
           !price ||
           (paymentMethod === 'credit' && !customerName.trim())
         }
-        className="min-h-14 w-full rounded-2xl bg-[#087f4b] px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-14 w-full rounded-2xl bg-brand-500 px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSaving
           ? t('sale.saving')

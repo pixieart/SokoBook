@@ -182,9 +182,9 @@ function PinLockScreen({
     <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-8">
       <form
         onSubmit={(event) => void submit(event)}
-        className="w-full space-y-5 rounded-2xl bg-white p-6"
+        className="w-full space-y-5 rounded-2xl bg-surface p-6"
       >
-        <p className="font-semibold text-[#087f4b]">
+        <p className="font-semibold text-brand-500">
           Soko Book · Jua faida yako
         </p>
         <h1 className="text-2xl font-bold">{t('settings.unlockTitle')}</h1>
@@ -200,14 +200,14 @@ function PinLockScreen({
             onChange={(event) =>
               setPin(event.target.value.replace(/\D/g, '').slice(0, 6))
             }
-            className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] px-3 text-lg tracking-[0.4em]"
+            className="mt-1 min-h-12 w-full rounded-xl border border-line-strong px-3 text-lg tracking-[0.4em]"
             required
           />
         </label>
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]"
+            className="rounded-xl bg-danger-surface p-3 text-danger-text"
           >
             {error}
           </p>
@@ -215,7 +215,7 @@ function PinLockScreen({
         <button
           type="submit"
           disabled={isChecking || pin.length < 4}
-          className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+          className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
         >
           {isChecking ? t('settings.checkingPin') : t('settings.unlock')}
         </button>
@@ -247,16 +247,16 @@ function FirstLanguageChoice({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-8">
-      <section className="w-full space-y-5 rounded-2xl bg-white p-6">
-        <p className="font-semibold text-[#087f4b]">
+      <section className="w-full space-y-5 rounded-2xl bg-surface p-6">
+        <p className="font-semibold text-brand-500">
           Soko Book · Jua faida yako
         </p>
         <h1 className="text-2xl font-bold">{t('language.chooseTitle')}</h1>
-        <p className="text-[#5d6e62]">{t('language.chooseHelp')}</p>
+        <p className="text-muted">{t('language.chooseHelp')}</p>
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]"
+            className="rounded-xl bg-danger-surface p-3 text-danger-text"
           >
             {error}
           </p>
@@ -266,7 +266,7 @@ function FirstLanguageChoice({
             type="button"
             disabled={isSaving}
             onClick={() => void choose('en')}
-            className="min-h-14 rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+            className="min-h-14 rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
           >
             {t('language.english')}
           </button>
@@ -274,7 +274,7 @@ function FirstLanguageChoice({
             type="button"
             disabled={isSaving}
             onClick={() => void choose('sw')}
-            className="min-h-14 rounded-xl border-2 border-[#087f4b] px-4 font-bold text-[#087f4b] disabled:opacity-50"
+            className="min-h-14 rounded-xl border-2 border-brand-500 px-4 font-bold text-brand-500 disabled:opacity-50"
           >
             {t('language.swahili')}
           </button>

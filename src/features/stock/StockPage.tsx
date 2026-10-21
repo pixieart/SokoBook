@@ -162,13 +162,13 @@ export function StockPage() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t('stock.title')}</h1>
-          <p className="mt-1 text-[#5d6e62]">{t('stock.description')}</p>
+          <p className="mt-1 text-muted">{t('stock.description')}</p>
         </div>
         {!isFormOpen && (
           <button
             type="button"
             onClick={() => setIsFormOpen(true)}
-            className="min-h-12 shrink-0 rounded-xl bg-[#087f4b] px-4 font-bold text-white"
+            className="min-h-12 shrink-0 rounded-xl bg-brand-500 px-4 font-bold text-white"
           >
             {t('stock.addBatch')}
           </button>
@@ -176,26 +176,29 @@ export function StockPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
 
       <Link
         to="/stock/general"
-        className="flex min-h-12 items-center justify-center rounded-xl bg-[#19291f] px-4 font-semibold text-white"
+        className="flex min-h-12 items-center justify-center rounded-xl bg-ink px-4 font-semibold text-white"
       >
         {t('stock.general')}
       </Link>
       <Link
         to="/stock/restock"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
       >
         {t('stock.restock')}
       </Link>
       <Link
         to="/receiving"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
       >
         {t('stock.receive')}
       </Link>
@@ -209,16 +212,14 @@ export function StockPage() {
       )}
 
       {data.batches.length === 0 ? (
-        <div className="rounded-2xl bg-white p-5">
+        <div className="rounded-2xl bg-surface p-5">
           <p className="font-semibold">{t('stock.noStock')}</p>
-          <p className="mt-1 text-sm text-[#5d6e62]">
-            {t('stock.noStockHelp')}
-          </p>
+          <p className="mt-1 text-sm text-muted">{t('stock.noStockHelp')}</p>
           {!isFormOpen && (
             <button
               type="button"
               onClick={() => setIsFormOpen(true)}
-              className="mt-4 min-h-12 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white"
+              className="mt-4 min-h-12 w-full rounded-xl bg-brand-500 px-4 font-bold text-white"
             >
               {t('stock.addFirst')}
             </button>
@@ -228,7 +229,7 @@ export function StockPage() {
               type="button"
               disabled={isCreating}
               onClick={() => void createSampleBatch()}
-              className="mt-2 min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b] disabled:opacity-50"
+              className="mt-2 min-h-12 w-full rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500 disabled:opacity-50"
             >
               {isCreating ? t('stock.sampleAdding') : t('stock.sample')}
             </button>
@@ -237,7 +238,7 @@ export function StockPage() {
       ) : (
         <>
           <div
-            className="grid grid-cols-2 rounded-xl bg-[#e7ece7] p-1"
+            className="grid grid-cols-2 rounded-xl bg-line-track p-1"
             aria-label={t('stock.filter')}
           >
             <button
@@ -246,8 +247,8 @@ export function StockPage() {
               onClick={() => setFilter('inStock')}
               className={`min-h-12 rounded-lg px-2 text-sm font-semibold ${
                 filter === 'inStock'
-                  ? 'bg-white text-[#087f4b] shadow-sm'
-                  : 'text-[#5d6e62]'
+                  ? 'bg-surface text-brand-500 shadow-sm'
+                  : 'text-muted'
               }`}
             >
               {t('stock.inStock', { count: inStockCount })}
@@ -258,8 +259,8 @@ export function StockPage() {
               onClick={() => setFilter('soldOut')}
               className={`min-h-12 rounded-lg px-2 text-sm font-semibold ${
                 filter === 'soldOut'
-                  ? 'bg-white text-[#087f4b] shadow-sm'
-                  : 'text-[#5d6e62]'
+                  ? 'bg-surface text-brand-500 shadow-sm'
+                  : 'text-muted'
               }`}
             >
               {t('stock.soldOut', { count: soldOutCount })}
@@ -267,7 +268,7 @@ export function StockPage() {
           </div>
 
           {visibleBatches.length === 0 ? (
-            <p className="rounded-2xl bg-white p-5 text-sm text-[#5d6e62]">
+            <p className="rounded-2xl bg-surface p-5 text-sm text-muted">
               {filter === 'inStock'
                 ? t('stock.noBatchesLeft')
                 : t('stock.noSoldOut')}
@@ -277,28 +278,28 @@ export function StockPage() {
               {visibleBatches.map(({ batch, items, summary, isSlow }) => (
                 <li
                   key={batch.id}
-                  className={`rounded-2xl bg-white p-4 ${
-                    isSlow ? 'ring-1 ring-[#e6b85c]' : ''
+                  className={`rounded-2xl bg-surface p-4 ${
+                    isSlow ? 'ring-1 ring-warning' : ''
                   }`}
                 >
                   <Link
                     to={`/stock/${batch.id}`}
-                    className="block rounded-lg focus:outline-none focus:ring-2 focus:ring-[#087f4b]"
+                    className="block rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <span className="flex items-start justify-between gap-2">
                       <span className="font-bold">{batch.name}</span>
                       {isSlow && (
-                        <span className="shrink-0 rounded-full bg-[#fff4d6] px-2 py-1 text-xs font-semibold text-[#704b00]">
+                        <span className="shrink-0 rounded-full bg-warning-surface px-2 py-1 text-xs font-semibold text-warning-text">
                           {t('stock.slow')}
                         </span>
                       )}
                     </span>
-                    <span className="mt-1 block text-sm text-[#5d6e62]">
+                    <span className="mt-1 block text-sm text-muted">
                       {summary.remainingQuantity}{' '}
                       {unitLabel(batch.unit, summary.remainingQuantity, t)}{' '}
                       {t('stock.left', { count: summary.remainingQuantity })}
                     </span>
-                    <span className="mt-3 block text-sm text-[#5d6e62]">
+                    <span className="mt-3 block text-sm text-muted">
                       {t('stock.soldProgress', {
                         sold: summary.soldQuantity,
                         total: summary.totalQuantity,
@@ -310,23 +311,23 @@ export function StockPage() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(summary.percentSold)}
-                      className="mt-2 block h-3 overflow-hidden rounded-full bg-[#e7ece7]"
+                      className="mt-2 block h-3 overflow-hidden rounded-full bg-line-track"
                     >
                       <span
-                        className="block h-full rounded-full bg-[#087f4b]"
+                        className="block h-full rounded-full bg-brand-500"
                         style={{
                           width: `${Math.min(100, summary.percentSold)}%`,
                         }}
                       />
                     </span>
-                    <span className="mt-2 flex min-h-12 items-center justify-between border-t border-[#edf1ed] pt-2 font-semibold text-[#087f4b]">
+                    <span className="mt-2 flex min-h-12 items-center justify-between border-t border-line-soft pt-2 font-semibold text-brand-500">
                       <span>{t('stock.viewDetails')}</span>
                       <span aria-hidden="true">›</span>
                     </span>
                   </Link>
                   <Link
                     to={`/stock/${batch.id}/packing-list`}
-                    className="mt-1 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+                    className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand-500"
                   >
                     {t('stock.packingItems', { count: items.length })}
                   </Link>
@@ -343,16 +344,16 @@ export function StockPage() {
             <button
               type="button"
               onClick={() => setIsFormOpen(true)}
-              className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+              className="min-h-12 w-full rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
             >
               {t('stock.addBatch')}
             </button>
           )}
-          <p className="text-sm text-[#5d6e62]">
+          <p className="text-sm text-muted">
             {t('stock.slowHelp', { days: SLOW_STOCK_DAYS })}
           </p>
           {data.items.length > 0 && (
-            <p className="text-sm font-semibold text-[#19291f]">
+            <p className="text-sm font-semibold text-ink">
               {t('stock.itemsAtBp')}{' '}
               {formatKes(
                 data.items.reduce(

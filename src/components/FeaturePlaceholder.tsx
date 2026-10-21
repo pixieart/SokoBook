@@ -10,7 +10,7 @@ export function FeaturePlaceholder({
   return (
     <section>
       <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-2 text-[#5d6e62]">{description}</p>
+      <p className="mt-2 text-muted">{description}</p>
     </section>
   )
 }

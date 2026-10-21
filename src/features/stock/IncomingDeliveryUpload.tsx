@@ -468,23 +468,23 @@ export function IncomingDeliveryUpload({
         <h2 id="incoming-upload-heading" className="text-xl font-bold">
           {t('incoming.add')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">
+        <p className="mt-1 text-sm text-muted">
           {t('incoming.stockAfterConfirm')}
         </p>
       </div>
 
-      <label className="block text-sm font-semibold text-[#5d6e62]">
+      <label className="block text-sm font-semibold text-muted">
         {t('incoming.supplier')}
         <input
           value={supplier}
           onChange={(event) => setSupplier(event.target.value)}
           onBlur={() => void loadSupplierPreferences()}
           placeholder={t('incoming.supplierName')}
-          className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-3 text-base font-normal text-[#19291f]"
+          className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3 text-base font-normal text-ink"
         />
       </label>
 
-      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 text-center font-semibold text-[#087f4b]">
+      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 text-center font-semibold text-brand-500">
         {isReading
           ? t('incoming.reading')
           : file
@@ -502,13 +502,13 @@ export function IncomingDeliveryUpload({
         />
       </label>
       {!supplier.trim() && (
-        <p className="text-sm text-[#5d6e62]">{t('incoming.supplierFirst')}</p>
+        <p className="text-sm text-muted">{t('incoming.supplierFirst')}</p>
       )}
 
       {file && sheets.length > 0 && (
-        <div className="space-y-4 rounded-2xl bg-white p-4">
+        <div className="space-y-4 rounded-2xl bg-surface p-4">
           {sheets.length > 1 && (
-            <label className="block text-sm font-semibold text-[#5d6e62]">
+            <label className="block text-sm font-semibold text-muted">
               {t('incoming.sheet')}
               <select
                 value={selectedSheet}
@@ -520,7 +520,7 @@ export function IncomingDeliveryUpload({
                     setMapping({ ...nextHeader.mapping, ...rememberedMapping })
                   }
                 }}
-                className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] px-3 text-base text-[#19291f]"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line-strong px-3 text-base text-ink"
               >
                 {sheets.map((sheet, index) => (
                   <option key={sheet.name} value={index}>
@@ -532,42 +532,42 @@ export function IncomingDeliveryUpload({
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="text-sm font-semibold text-[#5d6e62]">
+            <label className="text-sm font-semibold text-muted">
               {t('incoming.reference')}
               <input
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
-                className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
               />
             </label>
-            <label className="text-sm font-semibold text-[#5d6e62]">
+            <label className="text-sm font-semibold text-muted">
               {t('incoming.date')}
               <input
                 type="date"
                 value={deliveryDate}
                 onChange={(event) => setDeliveryDate(event.target.value)}
-                className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
               />
             </label>
           </div>
-          <label className="block text-sm font-semibold text-[#5d6e62]">
+          <label className="block text-sm font-semibold text-muted">
             {t('incoming.quantityUnit')}
             <select
               value={quantityUnit}
               onChange={(event) =>
                 setQuantityUnit(event.target.value as DeliveryQuantityUnit)
               }
-              className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+              className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
             >
               <option value="bale">{t('incoming.balesPieces')}</option>
               <option value="piece">{t('incoming.pieces')}</option>
               <option value="bundle">{t('incoming.bundles')}</option>
             </select>
           </label>
-          <p className="text-sm text-[#5d6e62]">{t('incoming.currency')}</p>
+          <p className="text-sm text-muted">{t('incoming.currency')}</p>
 
           {detected && (
-            <fieldset className="space-y-2 rounded-xl border border-[#dfe7df] p-3">
+            <fieldset className="space-y-2 rounded-xl border border-line p-3">
               <legend className="px-1 font-semibold">
                 {t('incoming.checkColumns')}
               </legend>
@@ -588,7 +588,7 @@ export function IncomingDeliveryUpload({
                         [key]: event.target.value || undefined,
                       }))
                     }
-                    className="min-h-12 max-w-[55%] rounded-lg border border-[#d5dfd7] bg-[#fbfcfa] px-2"
+                    className="min-h-12 max-w-[55%] rounded-lg border border-line-strong bg-surface-muted px-2"
                   >
                     <option value="">{t('packing.notInFile')}</option>
                     {headers.map((header, index) => (
@@ -606,14 +606,14 @@ export function IncomingDeliveryUpload({
           {parsed && (
             <>
               <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="rounded-xl bg-[#e5f2eb] p-3">
-                  <p className="text-2xl font-bold text-[#087f4b]">
+                <div className="rounded-xl bg-brand-100 p-3">
+                  <p className="text-2xl font-bold text-brand-500">
                     {goodRows.length}
                   </p>
                   <p className="text-sm">{t('incoming.goodRows')}</p>
                 </div>
-                <div className="rounded-xl bg-[#fff0e6] p-3">
-                  <p className="text-2xl font-bold text-[#8a3d00]">
+                <div className="rounded-xl bg-danger-surface p-3">
+                  <p className="text-2xl font-bold text-danger-text">
                     {problemRows}
                   </p>
                   <p className="text-sm">{t('incoming.problemRows')}</p>
@@ -621,7 +621,7 @@ export function IncomingDeliveryUpload({
               </div>
 
               {rows.some((row) => row.sellingPrice === undefined) && (
-                <div className="space-y-2 rounded-xl bg-[#f3f6f2] p-3">
+                <div className="space-y-2 rounded-xl bg-canvas p-3">
                   {quantityUnit === 'bale' && (
                     <p className="text-sm">{t('incoming.baleNote')}</p>
                   )}
@@ -636,13 +636,13 @@ export function IncomingDeliveryUpload({
                           value={markup}
                           onChange={(event) => setMarkup(event.target.value)}
                           placeholder={t('incoming.exampleMarkup')}
-                          className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-3 font-normal"
+                          className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3 font-normal"
                         />
                       </label>
                       <button
                         type="button"
                         onClick={applyMarkup}
-                        className="min-h-12 w-full rounded-xl border border-[#087f4b] font-semibold text-[#087f4b]"
+                        className="min-h-12 w-full rounded-xl border border-brand-500 font-semibold text-brand-500"
                       >
                         {t('incoming.applyMarkup')}
                       </button>
@@ -651,9 +651,9 @@ export function IncomingDeliveryUpload({
                 </div>
               )}
 
-              <div className="overflow-x-auto rounded-xl border border-[#dfe7df]">
+              <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-                  <thead className="bg-[#e5f2eb]">
+                  <thead className="bg-brand-100">
                     <tr>
                       <th className="p-2">{t('incoming.include')}</th>
                       <th className="p-2">{t('incoming.codeSection')}</th>
@@ -712,10 +712,10 @@ export function IncomingDeliveryUpload({
                           key={row.sourceRow}
                           className={
                             errors.length
-                              ? 'bg-[#fff0e6] text-[#713600]'
+                              ? 'bg-danger-surface text-danger-strong'
                               : row.warnings.length
-                                ? 'bg-[#fff4d6] text-[#704b00]'
-                                : 'border-t border-[#edf1ed]'
+                                ? 'bg-warning-surface text-warning-text'
+                                : 'border-t border-line-soft'
                           }
                         >
                           <td className="p-2">
@@ -759,7 +759,7 @@ export function IncomingDeliveryUpload({
                                   name: event.target.value,
                                 })
                               }
-                              className="min-h-12 w-40 rounded-lg border border-[#d5dfd7] bg-white px-2"
+                              className="min-h-12 w-40 rounded-lg border border-line-strong bg-surface px-2"
                             />
                           </td>
                           <td className="p-2">
@@ -773,7 +773,7 @@ export function IncomingDeliveryUpload({
                                   category: event.target.value,
                                 })
                               }
-                              className="min-h-12 w-36 rounded-lg border border-[#d5dfd7] bg-white px-2"
+                              className="min-h-12 w-36 rounded-lg border border-line-strong bg-surface px-2"
                             />
                           </td>
                           <td className="p-2">{row.listedQuantity}</td>
@@ -794,7 +794,7 @@ export function IncomingDeliveryUpload({
                                   sellingPrice: event.target.value,
                                 })
                               }
-                              className="min-h-12 w-28 rounded-lg border border-[#d5dfd7] bg-white px-2"
+                              className="min-h-12 w-28 rounded-lg border border-line-strong bg-surface px-2"
                             />
                           </td>
                           <td className="p-2">
@@ -810,7 +810,7 @@ export function IncomingDeliveryUpload({
                                     : null,
                                 })
                               }
-                              className="min-h-12 max-w-52 rounded-lg border border-[#d5dfd7] bg-white px-2"
+                              className="min-h-12 max-w-52 rounded-lg border border-line-strong bg-surface px-2"
                             >
                               <option value="">
                                 {t('incoming.createNew')}
@@ -842,7 +842,7 @@ export function IncomingDeliveryUpload({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm font-semibold text-[#5d6e62]">
+                <label className="text-sm font-semibold text-muted">
                   {t('incoming.extraCosts')}
                   <input
                     type="number"
@@ -850,10 +850,10 @@ export function IncomingDeliveryUpload({
                     step="any"
                     value={extraCostsText}
                     onChange={(event) => setExtraCostsText(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                    className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                   />
                 </label>
-                <label className="text-sm font-semibold text-[#5d6e62]">
+                <label className="text-sm font-semibold text-muted">
                   {t('incoming.fileTotal')}
                   <input
                     type="number"
@@ -861,25 +861,25 @@ export function IncomingDeliveryUpload({
                     step="any"
                     value={fileTotalText}
                     onChange={(event) => setFileTotalText(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                    className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                   />
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm font-semibold text-[#5d6e62]">
+                <label className="text-sm font-semibold text-muted">
                   {t('incoming.container')}
                   <input
                     value={containerNumber}
                     onChange={(event) => setContainerNumber(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                    className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                   />
                 </label>
-                <label className="text-sm font-semibold text-[#5d6e62]">
+                <label className="text-sm font-semibold text-muted">
                   {t('incoming.seal')}
                   <input
                     value={sealNumber}
                     onChange={(event) => setSealNumber(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                    className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                   />
                 </label>
               </div>
@@ -887,8 +887,8 @@ export function IncomingDeliveryUpload({
               <div
                 className={`rounded-xl p-3 ${
                   totalMatches === false
-                    ? 'bg-[#fff0e6] text-[#713600]'
-                    : 'bg-[#e5f2eb] text-[#145c39]'
+                    ? 'bg-danger-surface text-danger-strong'
+                    : 'bg-brand-100 text-success-text'
                 }`}
               >
                 <p className="font-semibold">
@@ -910,7 +910,7 @@ export function IncomingDeliveryUpload({
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+              className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
             >
               {error}
             </p>
@@ -919,7 +919,7 @@ export function IncomingDeliveryUpload({
             type="button"
             disabled={isSaving || problemRows > 0 || goodRows.length === 0}
             onClick={() => void saveDelivery(false)}
-            className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+            className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
           >
             {isSaving ? t('incoming.saving') : t('incoming.save')}
           </button>
@@ -928,7 +928,7 @@ export function IncomingDeliveryUpload({
               type="button"
               disabled={isSaving}
               onClick={() => void saveDelivery(true)}
-              className="min-h-12 w-full rounded-xl border border-[#8a3d00] bg-white px-4 font-semibold text-[#8a3d00]"
+              className="min-h-12 w-full rounded-xl border border-danger-text bg-surface px-4 font-semibold text-danger-text"
             >
               {t('incoming.duplicate')}
             </button>
@@ -939,7 +939,7 @@ export function IncomingDeliveryUpload({
       {error && !file && (
         <p
           role="alert"
-          className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+          className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
         >
           {error}
         </p>

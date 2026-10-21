@@ -308,7 +308,10 @@ export function SalesPage() {
 
   if (loadError) {
     return (
-      <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
+      <p
+        role="alert"
+        className="rounded-xl bg-danger-surface p-4 text-danger-text"
+      >
         {t('sale.loadError')}
       </p>
     )
@@ -356,7 +359,7 @@ export function SalesPage() {
         onSubmit={handleSubmit}
       />
       {isSaving && (
-        <p role="status" className="mt-2 text-center text-sm text-[#5d6e62]">
+        <p role="status" className="mt-2 text-center text-sm text-muted">
           Saving sale…
         </p>
       )}
@@ -364,13 +367,13 @@ export function SalesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-[#19291f] px-4 py-2 text-white shadow-lg"
+          className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-2 text-white shadow-lg"
         >
           <span>{t(toast.message)}</span>
           <button
             type="button"
             onClick={handleUndo}
-            className="min-h-12 rounded-lg px-4 font-bold text-[#a6e2bd]"
+            className="min-h-12 rounded-lg px-4 font-bold text-brand-200"
           >
             {t('sale.undo')}
           </button>

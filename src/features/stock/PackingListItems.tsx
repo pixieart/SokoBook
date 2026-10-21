@@ -135,16 +135,19 @@ export function PackingListItems({
         {t('packing.savedItems')}
       </h2>
       {items.length === 0 && (
-        <p className="text-sm text-[#5d6e62]">{t('packing.noSaved')}</p>
+        <p className="text-sm text-muted">{t('packing.noSaved')}</p>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-xl bg-white p-3">
+          <li key={item.id} className="rounded-xl bg-surface p-3">
             {editingId === item.id && draft ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
@@ -163,8 +166,8 @@ export function PackingListItems({
                       key={field}
                       className={
                         field === 'name' || field === 'category'
-                          ? 'col-span-2 text-sm font-medium text-[#5d6e62]'
-                          : 'text-sm font-medium text-[#5d6e62]'
+                          ? 'col-span-2 text-sm font-medium text-muted'
+                          : 'text-sm font-medium text-muted'
                       }
                     >
                       {t(`packing.${label}`)}
@@ -176,7 +179,7 @@ export function PackingListItems({
                         onChange={(event) =>
                           updateDraft(field, event.target.value)
                         }
-                        className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                        className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                       />
                     </label>
                   ))}
@@ -186,7 +189,7 @@ export function PackingListItems({
                     type="button"
                     disabled={isSaving}
                     onClick={() => void save(item.id)}
-                    className="min-h-12 flex-1 rounded-xl bg-[#087f4b] px-3 font-semibold text-white disabled:opacity-50"
+                    className="min-h-12 flex-1 rounded-xl bg-brand-500 px-3 font-semibold text-white disabled:opacity-50"
                   >
                     {isSaving ? t('packing.saving') : t('packing.saveChanges')}
                   </button>
@@ -198,7 +201,7 @@ export function PackingListItems({
                       setDraft(null)
                       setError(null)
                     }}
-                    className="min-h-12 rounded-xl border border-[#d5dfd7] px-3 font-semibold"
+                    className="min-h-12 rounded-xl border border-line-strong px-3 font-semibold"
                   >
                     {t('packing.cancel')}
                   </button>
@@ -208,12 +211,12 @@ export function PackingListItems({
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{item.name}</p>
-                  <p className="text-sm text-[#5d6e62]">
+                  <p className="text-sm text-muted">
                     {item.category} · {item.quantityRemaining}/{item.quantity}{' '}
                     {t('packing.left')}
                   </p>
                   {item.marketPrice !== undefined && (
-                    <p className="text-xs text-[#5d6e62]">
+                    <p className="text-xs text-muted">
                       {t('packing.marketPrice')} {formatKes(item.marketPrice)}
                     </p>
                   )}
@@ -234,14 +237,14 @@ export function PackingListItems({
                     setDraft(toDraft(item))
                     setError(null)
                   }}
-                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#087f4b]"
+                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-brand-500"
                 >
                   {t('packing.edit')}
                 </button>
                 <button
                   type="button"
                   onClick={() => void remove(item)}
-                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#8a3d00]"
+                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-danger-text"
                 >
                   {t('packing.remove')}
                 </button>

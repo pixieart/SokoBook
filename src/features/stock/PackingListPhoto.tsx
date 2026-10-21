@@ -42,9 +42,9 @@ export function PackingListPhoto({
         <h2 id="paper-photo-heading" className="text-xl font-bold">
           {t('packing.paperPhoto')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.photoHelp')}</p>
+        <p className="mt-1 text-sm text-muted">{t('packing.photoHelp')}</p>
       </div>
-      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 text-center font-semibold text-[#087f4b]">
+      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 text-center font-semibold text-brand-500">
         {isSaving ? t('packing.savingPhoto') : t('packing.choosePhoto')}
         <input
           type="file"
@@ -85,7 +85,7 @@ function PhotoThumbnail({ photo }: { photo: PhotoRecord }) {
   }, [photo.image])
 
   return (
-    <li className="overflow-hidden rounded-xl bg-white">
+    <li className="overflow-hidden rounded-xl bg-surface">
       {preview && (
         <img
           src={preview}
@@ -93,9 +93,7 @@ function PhotoThumbnail({ photo }: { photo: PhotoRecord }) {
           className="aspect-square w-full object-cover"
         />
       )}
-      <p className="truncate px-3 py-2 text-sm text-[#5d6e62]">
-        {photo.filename}
-      </p>
+      <p className="truncate px-3 py-2 text-sm text-muted">{photo.filename}</p>
     </li>
   )
 }

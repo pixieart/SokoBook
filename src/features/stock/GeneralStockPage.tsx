@@ -112,19 +112,19 @@ export function GeneralStockPage() {
       <div>
         <Link
           to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('stock.generalBack')}
         </Link>
         <h1 className="text-2xl font-bold">{t('stock.general')}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('stock.generalHelp')}</p>
+        <p className="mt-1 text-sm text-muted">{t('stock.generalHelp')}</p>
       </div>
 
       <section
         aria-label={t('stock.totals')}
         className="grid grid-cols-1 gap-3"
       >
-        <div className="rounded-2xl bg-[#087f4b] p-4 text-white">
+        <div className="rounded-2xl bg-brand-500 p-4 text-white">
           <p className="text-sm">{t('stock.valueAtBP')}</p>
           <p className="mt-1 text-3xl font-bold">
             {totals.valueAtBP === null ? '—' : formatKes(totals.valueAtBP)}
@@ -134,16 +134,14 @@ export function GeneralStockPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white p-4">
-            <p className="text-sm text-[#5d6e62]">{t('stock.valueAtSP')}</p>
+          <div className="rounded-2xl bg-surface p-4">
+            <p className="text-sm text-muted">{t('stock.valueAtSP')}</p>
             <p className="mt-1 text-xl font-bold">
               {totals.valueAtSP === null ? '—' : formatKes(totals.valueAtSP)}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#e5f2eb] p-4">
-            <p className="text-sm text-[#5d6e62]">
-              {t('stock.expectedProfit')}
-            </p>
+          <div className="rounded-2xl bg-brand-100 p-4">
+            <p className="text-sm text-muted">{t('stock.expectedProfit')}</p>
             <p className="mt-1 text-xl font-bold">
               {totals.expectedProfit === null
                 ? '—'
@@ -151,31 +149,32 @@ export function GeneralStockPage() {
             </p>
           </div>
         </div>
-        <p className="text-xs text-[#5d6e62]">
-          {t('stock.expectedProfitHelp')}
-        </p>
+        <p className="text-xs text-muted">{t('stock.expectedProfitHelp')}</p>
       </section>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
 
-      <label className="block text-sm font-semibold text-[#5d6e62]">
+      <label className="block text-sm font-semibold text-muted">
         {t('stock.searchLabel')}
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('stock.searchPlaceholder')}
-          className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-4 text-base font-normal text-[#19291f]"
+          className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-base font-normal text-ink"
         />
       </label>
 
       <div
         aria-label={t('stock.filterItems')}
-        className="grid grid-cols-3 rounded-xl bg-[#e7ece7] p-1"
+        className="grid grid-cols-3 rounded-xl bg-line-track p-1"
       >
         {filterOptions.map(({ key, label }) => (
           <button
@@ -185,8 +184,8 @@ export function GeneralStockPage() {
             onClick={() => setFilter(key)}
             className={`min-h-12 rounded-lg px-2 text-sm font-semibold ${
               filter === key
-                ? 'bg-white text-[#087f4b] shadow-sm'
-                : 'text-[#5d6e62]'
+                ? 'bg-surface text-brand-500 shadow-sm'
+                : 'text-muted'
             }`}
           >
             {label}
@@ -195,7 +194,7 @@ export function GeneralStockPage() {
       </div>
 
       {visibleGroups.length === 0 ? (
-        <p className="rounded-2xl bg-white p-5 text-sm text-[#5d6e62]">
+        <p className="rounded-2xl bg-surface p-5 text-sm text-muted">
           {allItems.length === 0 ? t('stock.noItems') : t('stock.noMatch')}
         </p>
       ) : (
@@ -226,12 +225,12 @@ export function GeneralStockPage() {
                     <li key={item.id}>
                       <Link
                         to={`/stock/${batch.id}/packing-list`}
-                        className="block min-h-12 rounded-2xl bg-white p-4 focus:outline-none focus:ring-2 focus:ring-[#087f4b]"
+                        className="block min-h-12 rounded-2xl bg-surface p-4 focus:outline-none focus:ring-2 focus:ring-brand-500"
                       >
                         <span className="flex items-start justify-between gap-2">
                           <span>
                             <span className="block font-bold">{item.name}</span>
-                            <span className="mt-1 block text-sm text-[#5d6e62]">
+                            <span className="mt-1 block text-sm text-muted">
                               {item.quantityRemaining} left · {batch.name}
                             </span>
                           </span>
@@ -239,14 +238,14 @@ export function GeneralStockPage() {
                             <span className="block text-lg font-bold">
                               {margin === null ? '—' : `${margin.toFixed(1)}%`}
                             </span>
-                            <span className="block text-xs text-[#5d6e62]">
+                            <span className="block text-xs text-muted">
                               {t('stock.margin')}
                             </span>
                           </span>
                         </span>
-                        <span className="mt-3 grid grid-cols-3 gap-2 border-t border-[#edf1ed] pt-3 text-sm">
+                        <span className="mt-3 grid grid-cols-3 gap-2 border-t border-line-soft pt-3 text-sm">
                           <span>
-                            <span className="block text-xs text-[#5d6e62]">
+                            <span className="block text-xs text-muted">
                               {t('stock.bpEach')}
                             </span>
                             <span className="font-semibold">
@@ -254,7 +253,7 @@ export function GeneralStockPage() {
                             </span>
                           </span>
                           <span>
-                            <span className="block text-xs text-[#5d6e62]">
+                            <span className="block text-xs text-muted">
                               {t('stock.spEach')}
                             </span>
                             <span className="font-semibold">
@@ -262,7 +261,7 @@ export function GeneralStockPage() {
                             </span>
                           </span>
                           <span>
-                            <span className="block text-xs text-[#5d6e62]">
+                            <span className="block text-xs text-muted">
                               {t('stock.profitEach')}
                             </span>
                             <span className="font-semibold">
@@ -273,7 +272,7 @@ export function GeneralStockPage() {
                           </span>
                         </span>
                         {filter === 'slow' && (
-                          <span className="mt-2 block text-xs text-[#704b00]">
+                          <span className="mt-2 block text-xs text-warning-text">
                             {lastSoldAt
                               ? `Last sold ${new Intl.DateTimeFormat('en-KE', {
                                   day: 'numeric',
@@ -284,11 +283,11 @@ export function GeneralStockPage() {
                                 })}
                           </span>
                         )}
-                        <span className="mt-2 block text-sm font-semibold text-[#087f4b]">
+                        <span className="mt-2 block text-sm font-semibold text-brand-500">
                           {t('stock.itemDetails')}
                         </span>
                         {item.restockLevel !== undefined && (
-                          <span className="mt-1 block text-xs text-[#5d6e62]">
+                          <span className="mt-1 block text-xs text-muted">
                             {t('stock.lowStockAt', {
                               count: item.restockLevel,
                             })}
@@ -304,7 +303,7 @@ export function GeneralStockPage() {
         </div>
       )}
 
-      <p className="text-sm text-[#5d6e62]">{t('stock.marginSentence')}</p>
+      <p className="text-sm text-muted">{t('stock.marginSentence')}</p>
     </section>
   )
 }

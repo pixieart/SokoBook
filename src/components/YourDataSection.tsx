@@ -126,17 +126,17 @@ export function YourDataSection() {
     : 0
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-4">
+    <section className="space-y-4 rounded-2xl bg-surface p-4">
       <div className="space-y-2">
         <h2 className="text-lg font-bold">{t('settings.yourData')}</h2>
-        <p className="text-sm text-[#5d6e62]">{t('settings.privacyText')}</p>
-        <p className="text-sm text-[#5d6e62]">{t('settings.pinBackupNote')}</p>
+        <p className="text-sm text-muted">{t('settings.privacyText')}</p>
+        <p className="text-sm text-muted">{t('settings.pinBackupNote')}</p>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+          className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
         >
           {error}
         </p>
@@ -144,18 +144,18 @@ export function YourDataSection() {
       {notice && (
         <p
           role="status"
-          className="rounded-xl bg-[#e5f2eb] p-3 text-sm text-[#087f4b]"
+          className="rounded-xl bg-brand-100 p-3 text-sm text-brand-500"
         >
           {notice}
         </p>
       )}
 
-      <p className="text-sm text-[#5d6e62]">{t('settings.exportHelp')}</p>
+      <p className="text-sm text-muted">{t('settings.exportHelp')}</p>
       <button
         type="button"
         disabled={isBusy}
         onClick={() => void exportJson()}
-        className="min-h-12 w-full rounded-xl bg-[#087f4b] px-4 font-semibold text-white disabled:opacity-50"
+        className="min-h-12 w-full rounded-xl bg-brand-500 px-4 font-semibold text-white disabled:opacity-50"
       >
         {t('settings.exportJson')}
       </button>
@@ -163,14 +163,14 @@ export function YourDataSection() {
         type="button"
         disabled={isBusy}
         onClick={() => void exportCsv()}
-        className="min-h-12 w-full rounded-xl border border-[#087f4b] px-4 font-semibold text-[#087f4b] disabled:opacity-50"
+        className="min-h-12 w-full rounded-xl border border-brand-500 px-4 font-semibold text-brand-500 disabled:opacity-50"
       >
         {t('settings.exportCsv')}
       </button>
 
-      <div className="space-y-3 border-t border-[#edf1ed] pt-4">
+      <div className="space-y-3 border-t border-line-soft pt-4">
         <h3 className="font-bold">{t('settings.restoreTitle')}</h3>
-        <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#087f4b] px-4 text-center font-semibold text-[#087f4b]">
+        <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-brand-500 px-4 text-center font-semibold text-brand-500">
           {t('settings.chooseBackup')}
           <input
             type="file"
@@ -184,10 +184,10 @@ export function YourDataSection() {
           />
         </label>
         {preview && (
-          <div className="space-y-3 rounded-xl bg-[#f3f6f2] p-3">
+          <div className="space-y-3 rounded-xl bg-canvas p-3">
             <h4 className="font-semibold">{t('settings.backupPreview')}</h4>
             <p className="text-sm">{backupName}</p>
-            <p className="text-sm text-[#5d6e62]">
+            <p className="text-sm text-muted">
               {t('settings.backupCreated', {
                 date: new Intl.DateTimeFormat(
                   i18n.language === 'sw' ? 'sw-KE' : 'en-KE',
@@ -198,7 +198,7 @@ export function YourDataSection() {
             <p className="font-semibold">
               {t('settings.backupRecords', { count: totalRecords })}
             </p>
-            <ul className="space-y-1 text-sm text-[#5d6e62]">
+            <ul className="space-y-1 text-sm text-muted">
               {Object.entries(preview.counts)
                 .filter(([, count]) => count > 0)
                 .map(([name, count]) => (
@@ -207,14 +207,14 @@ export function YourDataSection() {
                   </li>
                 ))}
             </ul>
-            <p className="text-sm text-[#8a3d00]">
+            <p className="text-sm text-danger-text">
               {t('settings.replaceWarning')}
             </p>
             {!confirmRestore ? (
               <button
                 type="button"
                 onClick={() => setConfirmRestore(true)}
-                className="min-h-12 w-full rounded-xl border border-[#8a3d00] px-4 font-semibold text-[#8a3d00]"
+                className="min-h-12 w-full rounded-xl border border-danger-text px-4 font-semibold text-danger-text"
               >
                 {t('settings.reviewRestore')}
               </button>
@@ -223,7 +223,7 @@ export function YourDataSection() {
                 type="button"
                 disabled={isBusy}
                 onClick={() => void restore()}
-                className="min-h-12 w-full rounded-xl bg-[#8a3d00] px-4 font-semibold text-white disabled:opacity-50"
+                className="min-h-12 w-full rounded-xl bg-danger-text px-4 font-semibold text-white disabled:opacity-50"
               >
                 {isBusy
                   ? t('settings.restoring')
@@ -234,17 +234,17 @@ export function YourDataSection() {
         )}
       </div>
 
-      <div className="space-y-3 border-t border-[#edf1ed] pt-4">
-        <h3 className="font-bold text-[#8a3d00]">
+      <div className="space-y-3 border-t border-line-soft pt-4">
+        <h3 className="font-bold text-danger-text">
           {t('settings.deleteTitle')}
         </h3>
-        <p className="text-sm text-[#5d6e62]">{t('settings.deleteHelp')}</p>
+        <p className="text-sm text-muted">{t('settings.deleteHelp')}</p>
         {!confirmDelete ? (
           <button
             type="button"
             disabled={isBusy}
             onClick={() => setConfirmDelete(true)}
-            className="min-h-12 w-full rounded-xl border border-[#8a3d00] px-4 font-semibold text-[#8a3d00]"
+            className="min-h-12 w-full rounded-xl border border-danger-text px-4 font-semibold text-danger-text"
           >
             {t('settings.reviewDelete')}
           </button>
@@ -252,7 +252,7 @@ export function YourDataSection() {
           <div className="space-y-2">
             <p
               role="alert"
-              className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+              className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
             >
               {t('settings.deleteHelp')}
             </p>
@@ -260,7 +260,7 @@ export function YourDataSection() {
               type="button"
               disabled={isBusy}
               onClick={() => void deleteEverything()}
-              className="min-h-12 w-full rounded-xl bg-[#8a3d00] px-4 font-semibold text-white disabled:opacity-50"
+              className="min-h-12 w-full rounded-xl bg-danger-text px-4 font-semibold text-white disabled:opacity-50"
             >
               {isBusy ? t('settings.deleting') : t('settings.confirmDelete')}
             </button>
@@ -268,7 +268,7 @@ export function YourDataSection() {
               type="button"
               disabled={isBusy}
               onClick={() => setConfirmDelete(false)}
-              className="min-h-12 w-full rounded-xl border border-[#d5dfd7] px-4 font-semibold"
+              className="min-h-12 w-full rounded-xl border border-line-strong px-4 font-semibold"
             >
               {t('settings.cancel')}
             </button>

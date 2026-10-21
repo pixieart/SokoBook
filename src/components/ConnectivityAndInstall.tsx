@@ -81,7 +81,7 @@ export function ConnectivityAndInstall() {
       {!isOnline && (
         <p
           role="status"
-          className="rounded-xl bg-[#fff4d6] px-4 py-3 text-sm font-semibold text-[#704b00]"
+          className="rounded-xl bg-warning-surface px-4 py-3 text-sm font-semibold text-warning-text"
         >
           {t('app.offline')}
         </p>
@@ -89,20 +89,20 @@ export function ConnectivityAndInstall() {
       {isOnline && wasOffline && (
         <p
           role="status"
-          className="rounded-xl bg-[#e5f2eb] px-4 py-3 text-sm font-semibold text-[#087f4b]"
+          className="rounded-xl bg-brand-100 px-4 py-3 text-sm font-semibold text-brand-500"
         >
           {t('app.online')}
         </p>
       )}
       {showInstall && (
-        <aside className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm">
+        <aside className="flex items-center justify-between gap-3 rounded-xl bg-surface p-3 shadow-sm">
           <div className="text-sm">
             <p className="font-semibold">{t('app.install')}</p>
-            <p className="text-[#5d6e62]">
+            <p className="text-muted">
               {isIos ? t('app.installIos') : t('app.installHelp')}
             </p>
             {installError && (
-              <p role="alert" className="text-[#8a3d00]">
+              <p role="alert" className="text-danger-text">
                 {t('app.installFailed')}
               </p>
             )}
@@ -111,7 +111,7 @@ export function ConnectivityAndInstall() {
             <button
               type="button"
               onClick={() => void install()}
-              className="min-h-12 shrink-0 rounded-xl bg-[#087f4b] px-3 font-semibold text-white"
+              className="min-h-12 shrink-0 rounded-xl bg-brand-500 px-3 font-semibold text-white"
             >
               {t('app.install')}
             </button>
@@ -119,7 +119,7 @@ export function ConnectivityAndInstall() {
             <button
               type="button"
               onClick={() => setDismissed(true)}
-              className="min-h-12 shrink-0 rounded-xl px-3 font-semibold text-[#087f4b]"
+              className="min-h-12 shrink-0 rounded-xl px-3 font-semibold text-brand-500"
             >
               {t('app.dismiss')}
             </button>

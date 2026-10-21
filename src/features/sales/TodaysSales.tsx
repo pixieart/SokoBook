@@ -44,29 +44,29 @@ export function TodaysSales({
         <h2 id="todays-sales-heading" className="text-xl font-bold">
           {t('sale.today')}
         </h2>
-        <p className="text-right text-lg font-bold text-[#087f4b]">
+        <p className="text-right text-lg font-bold text-brand-500">
           {formatKes(total)}
         </p>
       </div>
 
       {sales.length === 0 ? (
-        <p className="rounded-2xl bg-white p-4 text-sm text-[#5d6e62]">
+        <p className="rounded-2xl bg-surface p-4 text-sm text-muted">
           {t('sale.noneToday')}
         </p>
       ) : (
         <ul className="space-y-3">
           {sales.map((sale) => (
-            <li key={sale.id} className="rounded-2xl bg-white p-4">
+            <li key={sale.id} className="rounded-2xl bg-surface p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">
                     {itemNames.get(sale.itemId) ?? t('sale.stockItem')}
-                    <span className="font-normal text-[#5d6e62]">
+                    <span className="font-normal text-muted">
                       {' · '}
                       {batchNames.get(sale.batchId) ?? t('sale.batch')}
                     </span>
                   </p>
-                  <p className="mt-1 text-sm text-[#5d6e62]">
+                  <p className="mt-1 text-sm text-muted">
                     {sale.quantity} × {formatKes(sale.unitPrice)} ·{' '}
                     {sale.paymentMethod === 'mpesa'
                       ? t('sale.payment.mpesa')
@@ -79,18 +79,18 @@ export function TodaysSales({
                 </div>
                 <p className="shrink-0 font-bold">{formatKes(sale.total)}</p>
               </div>
-              <div className="mt-3 flex gap-2 border-t border-[#edf1ed] pt-2">
+              <div className="mt-3 flex gap-2 border-t border-line-soft pt-2">
                 <button
                   type="button"
                   onClick={() => onEdit(sale)}
-                  className="min-h-12 rounded-lg px-4 font-semibold text-[#087f4b]"
+                  className="min-h-12 rounded-lg px-4 font-semibold text-brand-500"
                 >
                   {t('sale.editButton')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onDelete(sale)}
-                  className="min-h-12 rounded-lg px-4 font-semibold text-[#8a3d00]"
+                  className="min-h-12 rounded-lg px-4 font-semibold text-danger-text"
                 >
                   {t('sale.deleteButton')}
                 </button>

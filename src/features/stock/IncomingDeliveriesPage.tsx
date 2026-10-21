@@ -83,18 +83,19 @@ function IncomingDeliveryList() {
       <div>
         <Link
           to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('packing.backStock')}
         </Link>
         <h1 className="text-2xl font-bold">{t('incoming.title')}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">
-          {t('incoming.checkArrived')}
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('incoming.checkArrived')}</p>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
@@ -109,7 +110,7 @@ function IncomingDeliveryList() {
           {t('incoming.listTitle')}
         </h2>
         {data.deliveries.length === 0 ? (
-          <p className="rounded-xl bg-white p-4 text-sm text-[#5d6e62]">
+          <p className="rounded-xl bg-surface p-4 text-sm text-muted">
             {t('incoming.none')}
           </p>
         ) : (
@@ -123,14 +124,14 @@ function IncomingDeliveryList() {
                 <li key={delivery.id}>
                   <Link
                     to={`/receiving/${delivery.id}`}
-                    className="block min-h-12 rounded-2xl bg-white p-4 focus:outline-none focus:ring-2 focus:ring-[#087f4b]"
+                    className="block min-h-12 rounded-2xl bg-surface p-4 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <span className="flex items-start justify-between gap-2">
                       <span>
                         <span className="block font-bold">
                           {delivery.reference}
                         </span>
-                        <span className="mt-1 block text-sm text-[#5d6e62]">
+                        <span className="mt-1 block text-sm text-muted">
                           {delivery.supplier} ·{' '}
                           {formatDate(delivery.date, i18n.language)}
                         </span>
@@ -138,8 +139,8 @@ function IncomingDeliveryList() {
                       <span
                         className={`rounded-full px-2 py-1 text-xs font-semibold ${
                           delivery.status === 'received'
-                            ? 'bg-[#e5f2eb] text-[#087f4b]'
-                            : 'bg-[#fff4d6] text-[#704b00]'
+                            ? 'bg-brand-100 text-brand-500'
+                            : 'bg-warning-surface text-warning-text'
                         }`}
                       >
                         {displayStatus}
@@ -148,13 +149,13 @@ function IncomingDeliveryList() {
                     <span className="mt-2 block text-lg font-bold">
                       {formatKes(delivery.totalCost ?? 0)}
                     </span>
-                    <span className="mt-1 block text-sm text-[#5d6e62]">
+                    <span className="mt-1 block text-sm text-muted">
                       {delivery.fileName}
                       {delivery.duplicateImport
                         ? ` · ${t('incoming.sameFile')}`
                         : ''}
                     </span>
-                    <span className="mt-2 flex min-h-12 items-center justify-between border-t border-[#edf1ed] pt-2 font-semibold text-[#087f4b]">
+                    <span className="mt-2 flex min-h-12 items-center justify-between border-t border-line-soft pt-2 font-semibold text-brand-500">
                       <span>
                         {delivery.status === 'received'
                           ? t('incoming.receivedQuantities')
@@ -335,18 +336,18 @@ function IncomingDeliveryDetail() {
       <div>
         <Link
           to="/receiving"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('incoming.back')}
         </Link>
         <h1 className="text-2xl font-bold">{delivery.reference}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">
+        <p className="mt-1 text-sm text-muted">
           {delivery.supplier} · {formatDate(delivery.date, i18n.language)}
         </p>
       </div>
 
-      <div className="rounded-2xl bg-white p-4">
-        <p className="text-sm text-[#5d6e62]">{t('incoming.listedCost')}</p>
+      <div className="rounded-2xl bg-surface p-4">
+        <p className="text-sm text-muted">{t('incoming.listedCost')}</p>
         <p className="mt-1 text-2xl font-bold">
           {formatKes(delivery.totalCost ?? 0)}
         </p>
@@ -370,7 +371,7 @@ function IncomingDeliveryDetail() {
             link.click()
             window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
           }}
-          className="mt-2 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mt-2 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('incoming.download')}
         </button>
@@ -378,7 +379,7 @@ function IncomingDeliveryDetail() {
 
       {hasReceived ? (
         <>
-          <p className="rounded-xl bg-[#e5f2eb] p-4 font-semibold text-[#087f4b]">
+          <p className="rounded-xl bg-brand-100 p-4 font-semibold text-brand-500">
             {t('incoming.totalReceived', { amount: formatKes(receivedCost) })}
           </p>
           <ul className="space-y-2">
@@ -387,7 +388,7 @@ function IncomingDeliveryDetail() {
                 row.receivedQuantity ?? row.listedQuantity
               const difference = receivedQuantity - row.listedQuantity
               return (
-                <li key={row.id} className="rounded-xl bg-white p-4">
+                <li key={row.id} className="rounded-xl bg-surface p-4">
                   <p className="font-semibold">{row.name}</p>
                   <p className="mt-1 text-sm">
                     {t('incoming.listedReceived', {
@@ -397,7 +398,7 @@ function IncomingDeliveryDetail() {
                     })}
                   </p>
                   {difference !== 0 && (
-                    <p className="mt-1 text-sm font-semibold text-[#8a3d00]">
+                    <p className="mt-1 text-sm font-semibold text-danger-text">
                       {t('incoming.differenceRecorded', {
                         difference: `${difference > 0 ? '+' : ''}${difference}`,
                       })}
@@ -417,7 +418,7 @@ function IncomingDeliveryDetail() {
             <button
               type="button"
               onClick={acceptAllListed}
-              className="min-h-12 rounded-xl border border-[#087f4b] px-3 text-sm font-semibold text-[#087f4b]"
+              className="min-h-12 rounded-xl border border-brand-500 px-3 text-sm font-semibold text-brand-500"
             >
               {t('incoming.acceptAll')}
             </button>
@@ -437,10 +438,13 @@ function IncomingDeliveryDetail() {
                 Number.isFinite(Number(draft.sellingPrice)) &&
                 Number(draft.sellingPrice) < buyingPricePerPiece
               return (
-                <li key={row.id} className="space-y-3 rounded-2xl bg-white p-4">
+                <li
+                  key={row.id}
+                  className="space-y-3 rounded-2xl bg-surface p-4"
+                >
                   <div>
                     <p className="font-bold">{row.name}</p>
-                    <p className="text-sm text-[#5d6e62]">
+                    <p className="text-sm text-muted">
                       {row.section} · {row.code || row.category}
                     </p>
                     <p className="mt-1 text-sm">
@@ -451,7 +455,7 @@ function IncomingDeliveryDetail() {
                     </p>
                   </div>
 
-                  <label className="block text-sm font-semibold text-[#5d6e62]">
+                  <label className="block text-sm font-semibold text-muted">
                     {t('incoming.receivedQuantity')}
                     <input
                       aria-label={t('incoming.receivedLabel', {
@@ -467,11 +471,11 @@ function IncomingDeliveryDetail() {
                           receivedQuantity: event.target.value,
                         })
                       }
-                      className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-lg font-bold text-[#19291f]"
+                      className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-lg font-bold text-ink"
                     />
                   </label>
                   {difference !== 0 && Number.isFinite(difference) && (
-                    <p className="text-sm font-semibold text-[#8a3d00]">
+                    <p className="text-sm font-semibold text-danger-text">
                       {t('incoming.difference', {
                         difference: `${difference > 0 ? '+' : ''}${difference}`,
                         unit: t(`incoming.${delivery.quantityUnit}s`),
@@ -480,7 +484,7 @@ function IncomingDeliveryDetail() {
                   )}
 
                   {delivery.quantityUnit === 'bale' && (
-                    <label className="block text-sm font-semibold text-[#5d6e62]">
+                    <label className="block text-sm font-semibold text-muted">
                       {t('incoming.piecesPerBale')}
                       <input
                         aria-label={t('incoming.perBaleLabel', {
@@ -496,12 +500,12 @@ function IncomingDeliveryDetail() {
                             piecesPerUnit: event.target.value,
                           })
                         }
-                        className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                        className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                       />
                     </label>
                   )}
 
-                  <label className="block text-sm font-semibold text-[#5d6e62]">
+                  <label className="block text-sm font-semibold text-muted">
                     {t('incoming.sellingPriceLabel')}
                     <input
                       aria-label={t('incoming.sellingPriceLabel')}
@@ -514,18 +518,18 @@ function IncomingDeliveryDetail() {
                           sellingPrice: event.target.value,
                         })
                       }
-                      className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                      className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                     />
                   </label>
                   {priceBelowCost && (
-                    <p className="text-sm font-semibold text-[#8a3d00]">
+                    <p className="text-sm font-semibold text-danger-text">
                       {t('incoming.validation.spEachWithBp', {
                         amount: formatKes(buyingPricePerPiece),
                       })}
                     </p>
                   )}
 
-                  <label className="block text-sm font-semibold text-[#5d6e62]">
+                  <label className="block text-sm font-semibold text-muted">
                     {t('incoming.addToExisting')}
                     <select
                       aria-label={t('incoming.existingItemLabel', {
@@ -537,7 +541,7 @@ function IncomingDeliveryDetail() {
                           matchedItemId: event.target.value,
                         })
                       }
-                      className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+                      className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
                     >
                       <option value="">{t('incoming.createNew')}</option>
                       {data.existingItems.map((item) => (
@@ -552,7 +556,7 @@ function IncomingDeliveryDetail() {
                       ))}
                     </select>
                   </label>
-                  <p className="text-sm text-[#5d6e62]">
+                  <p className="text-sm text-muted">
                     {t('incoming.supplierBp', {
                       amount: formatKes(row.buyingPrice),
                       unit: t(`incoming.${delivery.quantityUnit}s`),
@@ -563,12 +567,10 @@ function IncomingDeliveryDetail() {
             })}
           </ul>
 
-          <div className="rounded-2xl bg-[#e5f2eb] p-4">
-            <p className="text-sm text-[#5d6e62]">
-              {t('incoming.receivedValue')}
-            </p>
+          <div className="rounded-2xl bg-brand-100 p-4">
+            <p className="text-sm text-muted">{t('incoming.receivedValue')}</p>
             <p className="mt-1 text-2xl font-bold">{formatKes(receivedCost)}</p>
-            <p className="mt-1 text-sm text-[#5d6e62]">
+            <p className="mt-1 text-sm text-muted">
               {t('incoming.differencesSaved')}
             </p>
           </div>
@@ -576,7 +578,7 @@ function IncomingDeliveryDetail() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]"
+              className="rounded-xl bg-danger-surface p-3 text-danger-text"
             >
               {error}
             </p>
@@ -585,7 +587,7 @@ function IncomingDeliveryDetail() {
             type="button"
             disabled={isReceiving || data.rows.length === 0}
             onClick={() => void receive()}
-            className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+            className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
           >
             {isReceiving
               ? t('incoming.receiving')

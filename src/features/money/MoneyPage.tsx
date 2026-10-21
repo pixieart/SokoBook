@@ -77,7 +77,7 @@ function MoneyRecordForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-3 rounded-2xl border border-[#dfe7df] bg-white p-4"
+      className="space-y-3 rounded-2xl border border-line bg-surface p-4"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">
@@ -87,31 +87,31 @@ function MoneyRecordForm({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-12 rounded-lg px-3 font-semibold text-[#087f4b]"
+          className="min-h-12 rounded-lg px-3 font-semibold text-brand-500"
         >
           {t('money.cancel')}
         </button>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-sm font-semibold text-[#5d6e62]">
+        <label className="text-sm font-semibold text-muted">
           {t('money.date')}
           <input
             type="date"
             required
             value={date}
             onChange={(event) => onDateChange(event.target.value)}
-            className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-2 text-base font-normal text-[#19291f]"
+            className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-2 text-base font-normal text-ink"
           />
         </label>
         {isExpense && (
-          <label className="text-sm font-semibold text-[#5d6e62]">
+          <label className="text-sm font-semibold text-muted">
             {t('money.type')}
             <select
               value={category}
               onChange={(event) =>
                 onCategoryChange(event.target.value as ExpenseCategory)
               }
-              className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-2 text-base font-normal text-[#19291f]"
+              className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-2 text-base font-normal text-ink"
             >
               {(['transport', 'rent', 'wages', 'stall', 'other'] as const).map(
                 (value) => (
@@ -126,11 +126,11 @@ function MoneyRecordForm({
       </div>
       <Link
         to="/money/debts"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-3 font-semibold text-[#087f4b]"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-3 font-semibold text-brand-500"
       >
         {t('debts.title')}
       </Link>
-      <label className="block text-sm font-semibold text-[#5d6e62]">
+      <label className="block text-sm font-semibold text-muted">
         {t('money.amount')}
         <input
           type="number"
@@ -140,26 +140,29 @@ function MoneyRecordForm({
           required
           value={amount}
           onChange={(event) => onAmountChange(event.target.value)}
-          className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-lg font-bold text-[#19291f]"
+          className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-lg font-bold text-ink"
         />
       </label>
-      <label className="block text-sm font-semibold text-[#5d6e62]">
+      <label className="block text-sm font-semibold text-muted">
         {t('money.note')}
         <input
           value={note}
           onChange={(event) => onNoteChange(event.target.value)}
-          className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f]"
+          className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink"
         />
       </label>
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={isSaving}
-        className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+        className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
       >
         {isSaving ? t('money.saving') : t('money.save')}
       </button>
@@ -386,7 +389,10 @@ export function MoneyPage() {
   if (isLoading) return <p role="status">{t('money.loading')}</p>
   if (loadError && data.sales.length === 0 && data.expenses.length === 0) {
     return (
-      <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
+      <p
+        role="alert"
+        className="rounded-xl bg-danger-surface p-4 text-danger-text"
+      >
         {loadError}
       </p>
     )
@@ -399,19 +405,22 @@ export function MoneyPage() {
     <section className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">{t('money.title')}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">
+        <p className="mt-1 text-sm text-muted">
           {t('money.week', { range: weekLabel })}
         </p>
         <Link
           to="/money/monthly"
-          className="mt-2 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mt-2 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('money.monthly')}
         </Link>
       </div>
 
       {loadError && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {loadError}
         </p>
       )}
@@ -420,14 +429,14 @@ export function MoneyPage() {
         <button
           type="button"
           onClick={() => startEditor('expense')}
-          className="min-h-14 rounded-2xl bg-[#087f4b] px-3 font-bold text-white"
+          className="min-h-14 rounded-2xl bg-brand-500 px-3 font-bold text-white"
         >
           {t('money.addExpense')}
         </button>
         <button
           type="button"
           onClick={() => startEditor('withdrawal')}
-          className="min-h-14 rounded-2xl border-2 border-[#087f4b] bg-white px-3 font-bold text-[#087f4b]"
+          className="min-h-14 rounded-2xl border-2 border-brand-500 bg-surface px-3 font-bold text-brand-500"
         >
           {t('money.withdrawal')}
         </button>
@@ -452,7 +461,7 @@ export function MoneyPage() {
       )}
 
       <section
-        className="space-y-3 rounded-2xl bg-white p-4"
+        className="space-y-3 rounded-2xl bg-surface p-4"
         aria-labelledby="weekly-summary-heading"
       >
         <h2 id="weekly-summary-heading" className="text-xl font-bold">
@@ -478,13 +487,13 @@ export function MoneyPage() {
           strong
         />
         {withdrawalWarning && (
-          <p className="rounded-xl bg-[#fff4d6] p-3 text-sm text-[#704b00]">
+          <p className="rounded-xl bg-warning-surface p-3 text-sm text-warning-text">
             {t('money.warning')}
           </p>
         )}
       </section>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">{t('money.daily')}</h2>
         <div
           role="img"
@@ -496,12 +505,12 @@ export function MoneyPage() {
               key={day.date.toISOString()}
               className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-2 text-sm"
             >
-              <span className="text-[#5d6e62]">
+              <span className="text-muted">
                 {dayLabel(day.date, { weekday: 'short' }, i18n.language)}
               </span>
-              <div className="h-6 overflow-hidden rounded-full bg-[#edf1ed]">
+              <div className="h-6 overflow-hidden rounded-full bg-line-soft">
                 <div
-                  className="h-full rounded-full bg-[#087f4b]"
+                  className="h-full rounded-full bg-brand-500"
                   style={{
                     width: `${day.total === 0 ? 0 : Math.max(5, (day.total / dailyMaximum) * 100)}%`,
                   }}
@@ -515,9 +524,9 @@ export function MoneyPage() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">{t('money.pay')}</h2>
-        <p className="text-sm text-[#5d6e62]">{t('money.payHelp')}</p>
+        <p className="text-sm text-muted">{t('money.payHelp')}</p>
         <form onSubmit={saveWeeklyPay} className="flex gap-2">
           <label className="flex-1">
             <span className="sr-only">{t('money.payInput')}</span>
@@ -529,19 +538,19 @@ export function MoneyPage() {
               value={weeklyPay}
               onChange={(event) => setWeeklyPay(event.target.value)}
               placeholder={t('money.weeklyAmount')}
-              className="min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3"
+              className="min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3"
             />
           </label>
           <button
             type="submit"
             disabled={isSavingSettings}
-            className="min-h-12 rounded-xl bg-[#087f4b] px-4 font-semibold text-white"
+            className="min-h-12 rounded-xl bg-brand-500 px-4 font-semibold text-white"
           >
             {isSavingSettings ? t('money.saving') : t('money.save')}
           </button>
         </form>
         {settingsError && (
-          <p role="alert" className="text-sm text-[#8a3d00]">
+          <p role="alert" className="text-sm text-danger-text">
             {settingsError}
           </p>
         )}
@@ -557,16 +566,16 @@ export function MoneyPage() {
               aria-valuemin={0}
               aria-valuemax={payTarget}
               aria-valuenow={Math.min(summary.withdrawals, payTarget)}
-              className="h-4 overflow-hidden rounded-full bg-[#edf1ed]"
+              className="h-4 overflow-hidden rounded-full bg-line-soft"
             >
               <div
-                className="h-full rounded-full bg-[#087f4b]"
+                className="h-full rounded-full bg-brand-500"
                 style={{ width: `${progress}%` }}
               />
             </div>
           </div>
         ) : (
-          <p className="text-sm text-[#5d6e62]">{t('money.addWeekly')}</p>
+          <p className="text-sm text-muted">{t('money.addWeekly')}</p>
         )}
       </section>
 
@@ -596,7 +605,7 @@ function SummaryLine({
 }) {
   return (
     <div
-      className={`flex items-start justify-between gap-3 ${strong ? 'border-t border-[#edf1ed] pt-3 text-lg font-bold' : 'text-sm'} ${muted ? 'text-[#5d6e62]' : ''}`}
+      className={`flex items-start justify-between gap-3 ${strong ? 'border-t border-line-soft pt-3 text-lg font-bold' : 'text-sm'} ${muted ? 'text-muted' : ''}`}
     >
       <span>{label}</span>
       <span className="shrink-0">{formatKes(value)}</span>
@@ -643,12 +652,12 @@ function MoneyRecords({
         return (
           <article
             key={`${kind}-${record.id}`}
-            className="rounded-2xl bg-white p-4"
+            className="rounded-2xl bg-surface p-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-semibold">{title}</p>
-                <p className="mt-1 text-sm text-[#5d6e62]">
+                <p className="mt-1 text-sm text-muted">
                   {dayLabel(
                     record.date,
                     {
@@ -663,7 +672,7 @@ function MoneyRecords({
               </div>
               <p className="font-bold">{formatKes(record.amount)}</p>
             </div>
-            <div className="mt-2 flex gap-2 border-t border-[#edf1ed] pt-2">
+            <div className="mt-2 flex gap-2 border-t border-line-soft pt-2">
               <button
                 type="button"
                 onClick={() =>
@@ -671,7 +680,7 @@ function MoneyRecords({
                     ? onEditExpense(record)
                     : onEditWithdrawal(record)
                 }
-                className="min-h-12 rounded-lg px-4 font-semibold text-[#087f4b]"
+                className="min-h-12 rounded-lg px-4 font-semibold text-brand-500"
               >
                 {t('money.edit')}
               </button>
@@ -682,7 +691,7 @@ function MoneyRecords({
                     ? onDeleteExpense(record)
                     : onDeleteWithdrawal(record)
                 }
-                className="min-h-12 rounded-lg px-4 font-semibold text-[#8a3d00]"
+                className="min-h-12 rounded-lg px-4 font-semibold text-danger-text"
               >
                 {t('sale.deleteButton')}
               </button>
@@ -691,7 +700,7 @@ function MoneyRecords({
         )
       })}
       {expenses.length === 0 && withdrawals.length === 0 && (
-        <p className="rounded-2xl bg-white p-4 text-sm text-[#5d6e62]">
+        <p className="rounded-2xl bg-surface p-4 text-sm text-muted">
           {t('money.noRecords')}
         </p>
       )}

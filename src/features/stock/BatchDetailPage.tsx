@@ -75,12 +75,12 @@ export function BatchDetailPage() {
       <div>
         <Link
           to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('batch.backStock')}
         </Link>
         <h1 className="text-2xl font-bold">{data.batch.name}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">
+        <p className="mt-1 text-sm text-muted">
           {t('batch.bought', {
             date: formatDate(data.batch.buyDate, i18n.language),
           })}
@@ -91,24 +91,24 @@ export function BatchDetailPage() {
         className="grid grid-cols-2 gap-3"
         aria-label={t('batch.profitLabel')}
       >
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">{t('batch.salesRevenue')}</p>
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm text-muted">{t('batch.salesRevenue')}</p>
           <p className="mt-1 font-bold">{formatKes(revenue)}</p>
         </div>
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">{t('batch.costSold')}</p>
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm text-muted">{t('batch.costSold')}</p>
           <p className="mt-1 font-bold">{formatKes(costOfUnitsSold)}</p>
         </div>
-        <div className="col-span-2 rounded-2xl bg-[#e5f2eb] p-4">
-          <p className="text-sm text-[#5d6e62]">{t('batch.profitSoFar')}</p>
+        <div className="col-span-2 rounded-2xl bg-brand-100 p-4">
+          <p className="text-sm text-muted">{t('batch.profitSoFar')}</p>
           <p className="mt-1 text-xl font-bold">{formatKes(profitSoFar)}</p>
-          <p className="mt-1 text-sm text-[#5d6e62]">{t('batch.profitInfo')}</p>
+          <p className="mt-1 text-sm text-muted">{t('batch.profitInfo')}</p>
         </div>
       </section>
 
       <Link
         to={`/stock/${batchId}/packing-list`}
-        className="flex min-h-12 items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
       >
         {t('batch.packingList')}
       </Link>
@@ -118,7 +118,7 @@ export function BatchDetailPage() {
           {t('batch.salesFromBatch')}
         </h2>
         {sales.length === 0 ? (
-          <p className="rounded-xl bg-white p-4 text-sm text-[#5d6e62]">
+          <p className="rounded-xl bg-surface p-4 text-sm text-muted">
             {t('batch.noSales')}
           </p>
         ) : (
@@ -126,13 +126,13 @@ export function BatchDetailPage() {
             {sales.map((sale) => (
               <li
                 key={sale.id}
-                className="flex items-center justify-between gap-3 rounded-xl bg-white p-3"
+                className="flex items-center justify-between gap-3 rounded-xl bg-surface p-3"
               >
                 <div className="min-w-0">
                   <p className="truncate font-semibold">
                     {itemsById.get(sale.itemId) ?? data.batch?.name}
                   </p>
-                  <p className="text-sm text-[#5d6e62]">
+                  <p className="text-sm text-muted">
                     {formatDate(sale.date, i18n.language)} ·{' '}
                     {t('batch.soldQuantity', { quantity: sale.quantity })}
                   </p>

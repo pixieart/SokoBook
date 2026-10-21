@@ -59,13 +59,13 @@ export function PackingListManualEntry({
         <h2 id="manual-entry-heading" className="text-xl font-bold">
           {t('packing.addHand')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.addHelp')}</p>
+        <p className="mt-1 text-sm text-muted">{t('packing.addHelp')}</p>
       </div>
 
       {rows.map((row, index) => (
         <fieldset
           key={row.key}
-          className="space-y-3 rounded-2xl border border-[#dfe7df] bg-white p-4"
+          className="space-y-3 rounded-2xl border border-line bg-surface p-4"
         >
           <div className="flex items-center justify-between">
             <legend className="font-semibold">
@@ -75,7 +75,7 @@ export function PackingListManualEntry({
               <button
                 type="button"
                 onClick={() => onDuplicate(row.key)}
-                className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#087f4b]"
+                className="min-h-12 rounded-lg px-3 text-sm font-semibold text-brand-500"
               >
                 {t('packing.duplicate')}
               </button>
@@ -84,7 +84,7 @@ export function PackingListManualEntry({
                   type="button"
                   onClick={() => onRemove(row.key)}
                   aria-label={t('packing.removeItem', { number: index + 1 })}
-                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-[#8a3d00]"
+                  className="min-h-12 rounded-lg px-3 text-sm font-semibold text-danger-text"
                 >
                   {t('packing.remove')}
                 </button>
@@ -97,8 +97,8 @@ export function PackingListManualEntry({
                 key={key}
                 className={
                   key === 'name' || key === 'category'
-                    ? 'col-span-2 text-sm font-medium text-[#5d6e62]'
-                    : 'text-sm font-medium text-[#5d6e62]'
+                    ? 'col-span-2 text-sm font-medium text-muted'
+                    : 'text-sm font-medium text-muted'
                 }
               >
                 {t(`packing.${translationKey}`)}
@@ -111,7 +111,7 @@ export function PackingListManualEntry({
                   onChange={(event) =>
                     onChange(row.key, key, event.target.value)
                   }
-                  className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-[#fbfcfa] px-3 text-base font-normal text-[#19291f] outline-none focus:border-[#087f4b] focus:ring-2 focus:ring-[#087f4b]/20"
+                  className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface-muted px-3 text-base font-normal text-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
                 />
               </label>
             ))}
@@ -122,7 +122,7 @@ export function PackingListManualEntry({
       <button
         type="button"
         onClick={onAdd}
-        className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+        className="min-h-12 w-full rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
       >
         {t('packing.addAnother')}
       </button>
@@ -130,7 +130,7 @@ export function PackingListManualEntry({
         type="button"
         disabled={isSaving}
         onClick={onSave}
-        className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+        className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
       >
         {isSaving ? t('packing.saving') : t('packing.save')}
       </button>

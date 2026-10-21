@@ -130,10 +130,10 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
         <h2 id="import-heading" className="text-xl font-bold">
           {t('packing.import')}
         </h2>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.importHelp')}</p>
+        <p className="mt-1 text-sm text-muted">{t('packing.importHelp')}</p>
       </div>
 
-      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#087f4b] bg-white px-4 text-center font-semibold text-[#087f4b]">
+      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 text-center font-semibold text-brand-500">
         {filename
           ? t('packing.chooseAnother', { filename })
           : t('packing.chooseFile')}
@@ -151,7 +151,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+          className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
         >
           {error}
         </p>
@@ -159,7 +159,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
 
       {headers.length > 0 && (
         <>
-          <fieldset className="space-y-3 rounded-2xl bg-white p-4">
+          <fieldset className="space-y-3 rounded-2xl bg-surface p-4">
             <legend className="font-semibold">
               {t('packing.matchColumns')}
             </legend>
@@ -171,7 +171,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
                 <span className="font-medium">
                   {t(`packing.column.${key}`)}
                   {!required && (
-                    <span className="ml-1 text-[#5d6e62]">
+                    <span className="ml-1 text-muted">
                       {t('packing.optional')}
                     </span>
                   )}
@@ -182,7 +182,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
                   })}
                   value={mapping[key] ?? ''}
                   onChange={(event) => updateMapping(key, event.target.value)}
-                  className="min-h-12 max-w-[55%] rounded-lg border border-[#d5dfd7] bg-[#fbfcfa] px-2"
+                  className="min-h-12 max-w-[55%] rounded-lg border border-line-strong bg-surface-muted px-2"
                 >
                   <option value="">{t('packing.notInFile')}</option>
                   {headers.map((header, index) => (
@@ -197,19 +197,19 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
           </fieldset>
 
           <div className="flex justify-between text-sm font-semibold">
-            <span className="text-[#087f4b]">
+            <span className="text-brand-500">
               {t('packing.goodRows', { count: goodItems.length })}
             </span>
             <span
-              className={badRows.length ? 'text-[#8a3d00]' : 'text-[#5d6e62]'}
+              className={badRows.length ? 'text-danger-text' : 'text-muted'}
             >
               {t('packing.needsFix', { count: badRows.length })}
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-xl bg-white">
+          <div className="overflow-x-auto rounded-xl bg-surface">
             <table className="w-full min-w-[620px] border-collapse text-left text-sm">
-              <thead className="bg-[#e5f2eb]">
+              <thead className="bg-brand-100">
                 <tr>
                   <th className="p-3">{t('packing.row')}</th>
                   <th className="p-3">{t('packing.column.name')}</th>
@@ -226,8 +226,8 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
                     key={row.rowNumber}
                     className={
                       row.errors.length
-                        ? 'bg-[#fff0e6] text-[#713600]'
-                        : 'border-t border-[#edf1ed]'
+                        ? 'bg-danger-surface text-danger-strong'
+                        : 'border-t border-line-soft'
                     }
                   >
                     <td className="p-3">{row.rowNumber}</td>
@@ -253,14 +253,12 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
             </table>
           </div>
 
-          <p className="text-sm text-[#5d6e62]">
-            {t('packing.importOnlyGood')}
-          </p>
+          <p className="text-sm text-muted">{t('packing.importOnlyGood')}</p>
           <button
             type="button"
             disabled={goodItems.length === 0 || isImporting}
             onClick={() => void confirmImport()}
-            className="min-h-14 w-full rounded-xl bg-[#087f4b] px-4 font-bold text-white disabled:opacity-50"
+            className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
           >
             {isImporting
               ? t('packing.importing')

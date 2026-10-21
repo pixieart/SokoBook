@@ -160,7 +160,10 @@ export function MonthlyEvaluationPage() {
   if (isLoading) return <p role="status">{t('monthly.loading')}</p>
   if (error && data.sales.length === 0 && data.expenses.length === 0) {
     return (
-      <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
+      <p
+        role="alert"
+        className="rounded-xl bg-danger-surface p-4 text-danger-text"
+      >
         {error}
       </p>
     )
@@ -171,12 +174,12 @@ export function MonthlyEvaluationPage() {
       <div>
         <Link
           to="/money"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('monthly.back')}
         </Link>
         <h1 className="text-2xl font-bold">{t('monthly.title')}</h1>
-        <label className="mt-3 block text-sm font-semibold text-[#5d6e62]">
+        <label className="mt-3 block text-sm font-semibold text-muted">
           {t('monthly.choose')}
           <input
             type="month"
@@ -184,13 +187,16 @@ export function MonthlyEvaluationPage() {
             onChange={(event) =>
               setMonth(event.target.value || currentMonthValue())
             }
-            className="mt-1 min-h-12 w-full rounded-xl border border-[#d5dfd7] bg-white px-3 text-base font-normal text-[#19291f]"
+            className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3 text-base font-normal text-ink"
           />
         </label>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
@@ -199,25 +205,25 @@ export function MonthlyEvaluationPage() {
         <button
           type="button"
           onClick={downloadReport}
-          className="min-h-14 rounded-xl bg-[#087f4b] px-3 font-bold text-white"
+          className="min-h-14 rounded-xl bg-brand-500 px-3 font-bold text-white"
         >
           {t('monthly.download')}
         </button>
         <button
           type="button"
           onClick={() => void shareReport()}
-          className="min-h-14 rounded-xl border-2 border-[#087f4b] bg-white px-3 font-bold text-[#087f4b]"
+          className="min-h-14 rounded-xl border-2 border-brand-500 bg-surface px-3 font-bold text-brand-500"
         >
           {t('monthly.share')}
         </button>
       </div>
       {shareMessage && (
-        <p role="status" className="rounded-xl bg-[#e5f2eb] p-3 text-sm">
+        <p role="status" className="rounded-xl bg-brand-100 p-3 text-sm">
           {shareMessage}
         </p>
       )}
 
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">
           {monthLabel(month, i18n.language)}
         </h2>
@@ -228,8 +234,8 @@ export function MonthlyEvaluationPage() {
           value={report.profit}
           strong
         />
-        <p className="text-xs text-[#5d6e62]">{t('monthly.profitHelp')}</p>
-        <p className="text-xs text-[#5d6e62]">{t('monthly.marginHelp')}</p>
+        <p className="text-xs text-muted">{t('monthly.profitHelp')}</p>
+        <p className="text-xs text-muted">{t('monthly.marginHelp')}</p>
         <EvaluationLine
           label={t('monthly.overallMargin')}
           value={
@@ -253,18 +259,18 @@ export function MonthlyEvaluationPage() {
         />
       </section>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">{t('monthly.categories')}</h2>
         {report.categories.length === 0 ? (
-          <p className="text-sm text-[#5d6e62]">{t('monthly.noSales')}</p>
+          <p className="text-sm text-muted">{t('monthly.noSales')}</p>
         ) : (
           report.categories.map((category) => (
             <div
               key={category.category}
-              className="border-b border-[#edf1ed] pb-3 last:border-0 last:pb-0"
+              className="border-b border-line-soft pb-3 last:border-0 last:pb-0"
             >
               <p className="font-semibold">{category.category}</p>
-              <p className="text-sm text-[#5d6e62]">
+              <p className="text-sm text-muted">
                 {formatKes(category.sales)} sales · {formatKes(category.profit)}{' '}
                 {t('monthly.grossProfit')} ·{' '}
                 {category.marginPercent === null
@@ -282,10 +288,10 @@ export function MonthlyEvaluationPage() {
         entries={report.slowestItems}
       />
 
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-xl font-bold">{t('monthly.restock')}</h2>
         {report.itemsToRestock.length === 0 ? (
-          <p className="text-sm text-[#5d6e62]">{t('monthly.noneToRestock')}</p>
+          <p className="text-sm text-muted">{t('monthly.noneToRestock')}</p>
         ) : (
           report.itemsToRestock.map((item) => (
             <p key={item.id} className="text-sm">
@@ -296,7 +302,7 @@ export function MonthlyEvaluationPage() {
         )}
         <Link
           to="/stock/restock"
-          className="inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('monthly.openRestock')}
         </Link>
@@ -316,7 +322,7 @@ function EvaluationLine({
 }) {
   return (
     <div
-      className={`flex items-start justify-between gap-3 ${strong ? 'border-t border-[#edf1ed] pt-3 text-lg font-bold' : 'text-sm'}`}
+      className={`flex items-start justify-between gap-3 ${strong ? 'border-t border-line-soft pt-3 text-lg font-bold' : 'text-sm'}`}
     >
       <span>{label}</span>
       <span className="text-right">
@@ -335,10 +341,10 @@ function MovementSection({
 }) {
   const { t } = useTranslation()
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4">
+    <section className="space-y-3 rounded-2xl bg-surface p-4">
       <h2 className="text-xl font-bold">{title}</h2>
       {entries.length === 0 ? (
-        <p className="text-sm text-[#5d6e62]">{t('monthly.noItems')}</p>
+        <p className="text-sm text-muted">{t('monthly.noItems')}</p>
       ) : (
         <ol className="space-y-2">
           {entries.map((entry, index) => (

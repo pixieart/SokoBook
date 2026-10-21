@@ -256,12 +256,15 @@ export function PackingListPage() {
   if (!Number.isSafeInteger(batchId) || batchId <= 0 || loadError) {
     return (
       <section className="space-y-4">
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-4 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-4 text-danger-text"
+        >
           {loadError ?? t('packing.notFound')}
         </p>
         <Link
           to="/stock"
-          className="inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('packing.backStock')}
         </Link>
@@ -280,42 +283,40 @@ export function PackingListPage() {
       <div>
         <Link
           to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('packing.backStock')}
         </Link>
         <h1 className="text-2xl font-bold">{data.batch.name}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('packing.title')}</p>
+        <p className="mt-1 text-sm text-muted">{t('packing.title')}</p>
       </div>
 
       <section
         className="grid grid-cols-2 gap-3"
         aria-label={t('packing.totals')}
       >
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">{t('packing.buyingCost')}</p>
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm text-muted">{t('packing.buyingCost')}</p>
           <p className="mt-1 font-bold">{formatKes(currentCost + draftCost)}</p>
         </div>
-        <div className="rounded-2xl bg-[#e5f2eb] p-4">
-          <p className="text-sm text-[#5d6e62]">
-            {t('packing.expectedProfit')}
-          </p>
+        <div className="rounded-2xl bg-brand-100 p-4">
+          <p className="text-sm text-muted">{t('packing.expectedProfit')}</p>
           <p className="mt-1 font-bold">
             {currentProfit === null
               ? '—'
               : formatKes(currentProfit + draftProfit)}
           </p>
         </div>
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">{t('packing.valueAtBP')}</p>
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm text-muted">{t('packing.valueAtBP')}</p>
           <p className="mt-1 font-bold">{formatKes(currentStockAtBP ?? 0)}</p>
         </div>
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-sm text-[#5d6e62]">{t('packing.valueAtSP')}</p>
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm text-muted">{t('packing.valueAtSP')}</p>
           <p className="mt-1 font-bold">{formatKes(currentStockAtSP ?? 0)}</p>
         </div>
       </section>
-      <p className="text-sm text-[#5d6e62]">{t('packing.expectedHelp')}</p>
+      <p className="text-sm text-muted">{t('packing.expectedHelp')}</p>
 
       <PackingListManualEntry
         rows={rows}
@@ -331,7 +332,7 @@ export function PackingListPage() {
       {manualError && (
         <p
           role="alert"
-          className="-mt-5 rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+          className="-mt-5 rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
         >
           {manualError}
         </p>
@@ -339,7 +340,7 @@ export function PackingListPage() {
       {saveNotice && (
         <p
           role="status"
-          className="-mt-5 rounded-xl bg-[#e5f2eb] p-3 text-sm text-[#087f4b]"
+          className="-mt-5 rounded-xl bg-brand-100 p-3 text-sm text-brand-500"
         >
           {saveNotice}
         </p>
@@ -355,7 +356,7 @@ export function PackingListPage() {
       <button
         type="button"
         onClick={downloadTemplate}
-        className="min-h-12 w-full rounded-xl border border-[#087f4b] bg-white px-4 font-semibold text-[#087f4b]"
+        className="min-h-12 w-full rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
       >
         {t('packing.template')}
       </button>
@@ -363,7 +364,7 @@ export function PackingListPage() {
       {photoError && (
         <p
           role="alert"
-          className="rounded-xl bg-[#fff0e6] p-3 text-sm text-[#8a3d00]"
+          className="rounded-xl bg-danger-surface p-3 text-sm text-danger-text"
         >
           {photoError}
         </p>

@@ -77,23 +77,26 @@ export function RestockPage() {
       <div>
         <Link
           to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-[#087f4b]"
+          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
         >
           {t('restock.back')}
         </Link>
         <h1 className="text-2xl font-bold">{t('restock.title')}</h1>
-        <p className="mt-1 text-sm text-[#5d6e62]">{t('restock.explainer')}</p>
+        <p className="mt-1 text-sm text-muted">{t('restock.explainer')}</p>
       </div>
 
       <Link
         to="/receiving"
-        className="flex min-h-14 items-center justify-center rounded-2xl bg-[#087f4b] px-4 text-center font-bold text-white"
+        className="flex min-h-14 items-center justify-center rounded-2xl bg-brand-500 px-4 text-center font-bold text-white"
       >
         {t('restock.receive')}
       </Link>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {error}
         </p>
       )}
@@ -103,7 +106,7 @@ export function RestockPage() {
           {t('restock.list')}
         </h2>
         {suggestions.length === 0 ? (
-          <p className="rounded-2xl bg-white p-4 text-sm text-[#5d6e62]">
+          <p className="rounded-2xl bg-surface p-4 text-sm text-muted">
             {t('restock.none')}
           </p>
         ) : (
@@ -113,12 +116,12 @@ export function RestockPage() {
               return (
                 <li
                   key={suggestion.item.id}
-                  className="space-y-2 rounded-2xl bg-white p-4"
+                  className="space-y-2 rounded-2xl bg-surface p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-bold">{itemLabel(suggestion.item)}</p>
-                      <p className="text-sm text-[#5d6e62]">
+                      <p className="text-sm text-muted">
                         {suggestion.item.supplierSection ??
                           suggestion.item.category}{' '}
                         · {suggestion.item.quantityRemaining} left · level{' '}
@@ -137,13 +140,13 @@ export function RestockPage() {
                     })}
                   </p>
                   {isOrdered ? (
-                    <p className="rounded-xl bg-[#fff4d6] p-3 text-sm font-semibold text-[#704b00]">
+                    <p className="rounded-xl bg-warning-surface p-3 text-sm font-semibold text-warning-text">
                       {t('restock.ordered')}
                     </p>
                   ) : (
                     <>
                       {suggestion.order?.status === 'received' && (
-                        <p className="rounded-xl bg-[#e5f2eb] p-3 text-sm font-semibold text-[#087f4b]">
+                        <p className="rounded-xl bg-brand-100 p-3 text-sm font-semibold text-brand-500">
                           {t('restock.lastReceived')}
                         </p>
                       )}
@@ -156,7 +159,7 @@ export function RestockPage() {
                             suggestion.suggestedQuantity,
                           )
                         }
-                        className="min-h-12 w-full rounded-xl border border-[#087f4b] font-semibold text-[#087f4b] disabled:opacity-50"
+                        className="min-h-12 w-full rounded-xl border border-brand-500 font-semibold text-brand-500 disabled:opacity-50"
                       >
                         {savingItemId === suggestion.item.id
                           ? t('restock.saving')
@@ -207,7 +210,7 @@ function MoverList({
     <section className="space-y-3">
       <h2 className="text-xl font-bold">{title}</h2>
       {items.length === 0 ? (
-        <p className="rounded-2xl bg-white p-4 text-sm text-[#5d6e62]">
+        <p className="rounded-2xl bg-surface p-4 text-sm text-muted">
           {t('restock.noItems')}
         </p>
       ) : (
@@ -225,11 +228,11 @@ function MoverList({
             return (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl bg-white p-4"
+                className="flex items-center justify-between gap-3 rounded-xl bg-surface p-4"
               >
                 <span>
                   <span className="block font-semibold">{itemLabel(item)}</span>
-                  <span className="text-sm text-[#5d6e62]">
+                  <span className="text-sm text-muted">
                     {t('restock.piecesLeft', {
                       count: item.quantityRemaining,
                     })}
@@ -239,7 +242,7 @@ function MoverList({
                   <span className="block font-bold">
                     {t('restock.sold', { count: quantity })}
                   </span>
-                  <span className="text-sm text-[#5d6e62]">
+                  <span className="text-sm text-muted">
                     {t('restock.days')}
                   </span>
                 </span>

@@ -26,11 +26,14 @@ export function SettingsPage() {
     <section className="space-y-5">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
       {error && (
-        <p role="alert" className="rounded-xl bg-[#fff0e6] p-3 text-[#8a3d00]">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-surface p-3 text-danger-text"
+        >
           {t('settings.saveError')}
         </p>
       )}
-      <section className="space-y-3 rounded-2xl bg-white p-4">
+      <section className="space-y-3 rounded-2xl bg-surface p-4">
         <h2 className="text-lg font-bold">{t('settings.language')}</h2>
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -40,8 +43,8 @@ export function SettingsPage() {
             onClick={() => void update(() => setLanguage('en'))}
             className={`min-h-12 rounded-xl border-2 font-semibold ${
               language === 'en'
-                ? 'border-[#087f4b] bg-[#e5f2eb] text-[#087f4b]'
-                : 'border-[#d5dfd7]'
+                ? 'border-brand-500 bg-brand-100 text-brand-500'
+                : 'border-line-strong'
             }`}
           >
             {t('language.english')}
@@ -53,15 +56,15 @@ export function SettingsPage() {
             onClick={() => void update(() => setLanguage('sw'))}
             className={`min-h-12 rounded-xl border-2 font-semibold ${
               language === 'sw'
-                ? 'border-[#087f4b] bg-[#e5f2eb] text-[#087f4b]'
-                : 'border-[#d5dfd7]'
+                ? 'border-brand-500 bg-brand-100 text-brand-500'
+                : 'border-line-strong'
             }`}
           >
             {t('language.swahili')}
           </button>
         </div>
       </section>
-      <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-4">
+      <label className="flex min-h-16 items-center gap-3 rounded-2xl bg-surface p-4">
         <input
           type="checkbox"
           checked={largerText}
@@ -69,11 +72,11 @@ export function SettingsPage() {
           onChange={(event) =>
             void update(() => setLargerText(event.target.checked))
           }
-          className="size-6 accent-[#087f4b]"
+          className="size-6 accent-brand-500"
         />
         <span>
           <span className="block font-semibold">{t('settings.largeText')}</span>
-          <span className="block text-sm text-[#5d6e62]">
+          <span className="block text-sm text-muted">
             {t('settings.largeTextHelp')}
           </span>
         </span>
@@ -87,7 +90,7 @@ export function SettingsPage() {
         )}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#087f4b] px-4 text-center font-semibold text-white"
+        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-500 px-4 text-center font-semibold text-white"
       >
         {t('settings.sendFeedback')}
       </a>
