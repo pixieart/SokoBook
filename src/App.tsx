@@ -86,7 +86,12 @@ function ApplicationShell() {
             />
           </header>
 
-          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-28 pt-6 md:px-8 md:pb-10">
+          {/*
+            Phone padding clears the bottom bar (57px) plus the iOS home
+            indicator inset, with room to spare. Written as an explicit sum so
+            raising the nav height cannot silently clip page content.
+          */}
+          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
             <div className="mb-4">
               <ConnectivityAndInstall />
             </div>
