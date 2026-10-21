@@ -15,7 +15,7 @@ export default defineConfig({
         description: 'Jua faida yako',
         lang: 'en-KE',
         theme_color: '#087f4b',
-        background_color: '#f3f6f2',
+        background_color: '#f4f6f2',
         display: 'standalone',
         icons: [
           {

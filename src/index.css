@@ -64,7 +64,7 @@
   --color-ink: #19291f;
   --color-ink-soft: #3d4d43;
   --color-muted: #5d6e62;
-  --color-canvas: #f3f6f2;
+  --color-canvas: #f4f6f2;
   --color-surface: #ffffff;
   --color-surface-muted: #fbfcfa;
   --color-line: #dfe7df;
@@ -101,6 +101,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  /* Paint the canvas on body too: a short page would otherwise expose the
+     browser's default (black) behind the root element. */
+  background-color: var(--color-canvas);
 }
 
 h1,
@@ -128,7 +131,8 @@ a {
 .home-banner {
   width: 100%;
   aspect-ratio: 3 / 1;
-  background-color: #f4f6f2;
+  /* Matches the banner art's own backdrop, which is canvas-colored. */
+  background-color: var(--color-canvas);
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
