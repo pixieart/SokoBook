@@ -158,14 +158,29 @@ a {
   background-image:
     linear-gradient(
       180deg,
-      rgb(10 53 36 / 0.55) 0%,
-      rgb(10 53 36 / 0.72) 45%,
-      rgb(7 35 23 / 0.92) 100%
+      rgb(10 53 36 / 0.35) 0%,
+      rgb(10 53 36 / 0.62) 55%,
+      rgb(7 35 23 / 0.88) 100%
     ),
     url('/Nairobi/2ee28cb4a17846453669271d4ae20b88.jpg');
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+}
+
+/* Same override order as the banner: AVIF, then WebP, JPEG as the base. */
+.market-photo {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(10 53 36 / 0.35) 0%,
+      rgb(10 53 36 / 0.62) 55%,
+      rgb(7 35 23 / 0.88) 100%
+    ),
+    image-set(
+      url('/Nairobi/market-hero.avif') 1x,
+      url('/Nairobi/market-hero.webp') 1x
+    );
 }
 
 /* Raised lime action button that breaks the top edge of the bottom nav. */
