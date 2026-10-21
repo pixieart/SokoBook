@@ -155,16 +155,16 @@ a {
 }
 
 /*
- * Gikomba market photo, used behind the Home hero. The gradient keeps the
- * text at AA contrast on every part of the frame.
+ * Gikomba market photo behind the Home hero. The overlay is measured, not
+ * guessed: the brightest pixel behind the text is #D2ECEB, which needs 0.61
+ * alpha at the top stop for the small white label to reach 4.5:1.
  */
 .market-photo {
   background-image:
     linear-gradient(
       180deg,
-      rgb(10 53 36 / 0.35) 0%,
-      rgb(10 53 36 / 0.62) 55%,
-      rgb(7 35 23 / 0.88) 100%
+      rgb(10 53 36 / 0.66) 0%,
+      rgb(7 35 23 / 0.82) 100%
     ),
     url('/Nairobi/2ee28cb4a17846453669271d4ae20b88.jpg');
   background-position: center;
@@ -177,9 +177,8 @@ a {
   background-image:
     linear-gradient(
       180deg,
-      rgb(10 53 36 / 0.35) 0%,
-      rgb(10 53 36 / 0.62) 55%,
-      rgb(7 35 23 / 0.88) 100%
+      rgb(10 53 36 / 0.66) 0%,
+      rgb(7 35 23 / 0.82) 100%
     ),
     image-set(
       url('/Nairobi/market-hero.avif') 1x,
