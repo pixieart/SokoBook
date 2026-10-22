@@ -31,6 +31,22 @@ export interface PackingListPreviewRow {
   errors: string[]
 }
 
+/**
+ * A wholesaler may quote a whole-bale price and a piece count rather than a
+ * per-piece price. Dividing by quantity converts it, rounding UP so the stored
+ * cost never understates what the trader actually paid.
+ */
+export function perPiecePrice(totalForBale: number, quantity: number): number {
+  if (!Number.isFinite(totalForBale) || !Number.isFinite(quantity)) {
+    return Number.NaN
+  }
+  if (quantity <= 0) {
+    return Number.NaN
+  }
+  // Guard against a non-integer result being stored as a fractional shilling.
+  return Math.ceil(totalForBale / quantity - 1e-9)
+}
+
 function normalizeHeader(header: string): string {
   return header.toLocaleLowerCase().replace(/[^a-z0-9]/g, '')
 }
@@ -95,6 +111,7 @@ export function validatePackingListRows(
   headers: readonly string[],
   rows: readonly (readonly unknown[])[],
   mapping: PackingListColumnMapping,
+  pricesArePerBale = false,
 ): PackingListPreviewRow[] {
   const rowsByHeader = rows.map((row) =>
     Object.fromEntries(headers.map((header, index) => [header, row[index]])),
@@ -111,12 +128,34 @@ export function validatePackingListRows(
       : ''
     const marketPriceText = mapping.marketPrice ? row[mapping.marketPrice] : ''
     const quantity = parseNumber(quantityText)
-    const buyingPrice = parseNumber(buyingPriceText)
-    const sellingPrice = parseNumber(sellingPriceText)
-    const marketPrice =
+    const rawBuyingPrice = parseNumber(buyingPriceText)
+    const rawSellingPrice = parseNumber(sellingPriceText)
+    const rawMarketPrice =
       cellText(marketPriceText) === ''
         ? undefined
         : parseNumber(marketPriceText)
+
+    // When the sheet quotes bale totals, convert to a per-piece cost before
+    // any validation, so "SP below BP" is judged on comparable values.
+    const canDivide = pricesArePerBale && quantity !== null && quantity > 0
+    const buyingPrice =
+      rawBuyingPrice === null
+        ? null
+        : canDivide
+          ? perPiecePrice(rawBuyingPrice, quantity as number)
+          : rawBuyingPrice
+    const sellingPrice =
+      rawSellingPrice === null
+        ? null
+        : canDivide
+          ? perPiecePrice(rawSellingPrice, quantity as number)
+          : rawSellingPrice
+    const marketPrice =
+      rawMarketPrice === undefined || rawMarketPrice === null
+        ? rawMarketPrice
+        : canDivide
+          ? perPiecePrice(rawMarketPrice, quantity as number)
+          : rawMarketPrice
 
     if (!name) {
       errors.push('Add an item name.')

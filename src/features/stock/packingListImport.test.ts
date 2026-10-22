@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createPackingListTemplateCsv,
   parseCsv,
+  perPiecePrice,
   suggestColumnMapping,
   validatePackingListRows,
 } from './packingListImport'
@@ -93,5 +94,100 @@ describe('packing list file import', () => {
       '1500',
       '1800',
     ])
+  })
+})
+
+describe('perPiecePrice', () => {
+  it('divides a bale total by the piece count', () => {
+    expect(perPiecePrice(18000, 12)).toBe(1500)
+  })
+
+  it('rounds up so cost is never understated', () => {
+    // 10000 / 3 = 3333.33; storing 3333 would understate what the trader paid.
+    expect(perPiecePrice(10000, 3)).toBe(3334)
+  })
+
+  it('leaves an exact division unchanged', () => {
+    expect(perPiecePrice(9000, 12)).toBe(750)
+  })
+
+  it('returns NaN for a zero or negative quantity', () => {
+    expect(perPiecePrice(1000, 0)).toBeNaN()
+    expect(perPiecePrice(1000, -2)).toBeNaN()
+  })
+})
+
+describe('validatePackingListRows with per-bale prices', () => {
+  const headers = ['Item', 'Category', 'Qty', 'BP', 'SP']
+  const mapping = {
+    name: 'Item',
+    category: 'Category',
+    quantity: 'Qty',
+    buyingPrice: 'BP',
+    sellingPrice: 'SP',
+  } as const
+
+  it('converts bale totals to per-piece prices', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['Men jeans', 'Jeans', 12, 18000, 24000]],
+      mapping,
+      true,
+    )
+    expect(row.item).toMatchObject({
+      quantity: 12,
+      buyingPrice: 1500,
+      sellingPrice: 2000,
+    })
+  })
+
+  it('leaves prices untouched when the sheet is already per piece', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['Men jeans', 'Jeans', 12, 900, 1500]],
+      mapping,
+      false,
+    )
+    expect(row.item).toMatchObject({ buyingPrice: 900, sellingPrice: 1500 })
+  })
+
+  it('judges SP below BP against converted prices', () => {
+    const [valid] = validatePackingListRows(
+      headers,
+      [['Men jeans', 'Jeans', 12, 18000, 24000]],
+      mapping,
+      true,
+    )
+    expect(valid.errors).toHaveLength(0)
+
+    const [invalid] = validatePackingListRows(
+      headers,
+      [['Men jeans', 'Jeans', 12, 30000, 24000]],
+      mapping,
+      true,
+    )
+    expect(invalid.errors).toContain('SP is below BP.')
+    expect(invalid.item).toBeNull()
+  })
+
+  it('still requires a valid quantity before dividing', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['Men jeans', 'Jeans', 0, 18000, 24000]],
+      mapping,
+      true,
+    )
+    expect(row.item).toBeNull()
+    expect(row.errors.length).toBeGreaterThan(0)
+  })
+
+  it('converts the optional market price too', () => {
+    const [row] = validatePackingListRows(
+      [...headers, 'Market'],
+      [['Men jeans', 'Jeans', 12, 18000, 24000, 30000]],
+      { ...mapping, marketPrice: 'Market' },
+      true,
+    )
+    expect(row.item).toMatchObject({ marketPrice: 2500 })
   })
 })

@@ -474,6 +474,11 @@ const en = {
     chooseFile: 'Choose CSV or Excel file',
     matchColumns: 'Match your columns',
     optional: '(optional)',
+    perBalePrices: 'Prices in this file are for the whole bale',
+    perBaleHelp:
+      'Soko Book divides them by the quantity to get the price of one piece.',
+    oldExcel:
+      'This is an old Excel file (.xls). Open it in Excel, choose “Save As”, pick “Excel Workbook (.xlsx)”, then choose the new file here.',
     notInFile: 'Not in file',
     row: 'Row',
     check: 'Check',
@@ -1195,6 +1200,10 @@ const sw = {
     chooseFile: 'Chagua faili ya CSV au Excel',
     matchColumns: 'Linganisha safu zako',
     optional: '(hiari)',
+    perBalePrices: 'Bei kwenye faili hii ni ya bale lote',
+    perBaleHelp: 'Soko Book inagawanya kwa idadi kupata bei ya kipande kimoja.',
+    oldExcel:
+      'Faili hii ni ya Excel ya zamani (.xls). Ifungue kwenye Excel, chagua “Save As”, kisha “Excel Workbook (.xlsx)”, kisha chagua faili mpya hapa.',
     notInFile: 'Haipo kwenye faili',
     row: 'Mstari',
     check: 'Angalia',

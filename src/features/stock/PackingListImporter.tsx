@@ -36,10 +36,11 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
   const [filename, setFilename] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isImporting, setIsImporting] = useState(false)
+  const [pricesArePerBale, setPricesArePerBale] = useState(false)
 
   const preview: PackingListPreviewRow[] = useMemo(
-    () => validatePackingListRows(headers, rows, mapping),
-    [headers, rows, mapping],
+    () => validatePackingListRows(headers, rows, mapping, pricesArePerBale),
+    [headers, rows, mapping, pricesArePerBale],
   )
   const goodItems = preview.flatMap((row) => (row.item ? [row.item] : []))
   const badRows = preview.filter((row) => row.errors.length > 0)
@@ -64,6 +65,10 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
         const [headerRow = [], ...dataRows] = sheet?.data ?? []
         nextHeaders = headerRow.map((value) => String(value ?? '').trim())
         nextRows = dataRows
+      } else if (/\.xls$/i.test(file.name)) {
+        // read-excel-file cannot open the old binary .xls format, so give a
+        // plain step-by-step instruction instead of a library error.
+        throw new Error(t('packing.oldExcel'))
       } else {
         throw new Error(t('packing.chooseFile'))
       }
@@ -139,7 +144,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
           : t('packing.chooseFile')}
         <input
           type="file"
-          accept=".csv,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          accept=".csv,.xlsx,.xlsm,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
           onChange={(event) => {
             void handleFile(event.target.files?.[0])
             event.target.value = ''
@@ -159,6 +164,22 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
 
       {headers.length > 0 && (
         <>
+          <label className="flex min-h-16 items-start gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line">
+            <input
+              type="checkbox"
+              checked={pricesArePerBale}
+              onChange={(event) => setPricesArePerBale(event.target.checked)}
+              className="mt-0.5 size-6 shrink-0 accent-brand-500"
+            />
+            <span>
+              <span className="block font-semibold">
+                {t('packing.perBalePrices')}
+              </span>
+              <span className="mt-0.5 block text-sm text-muted">
+                {t('packing.perBaleHelp')}
+              </span>
+            </span>
+          </label>
           <fieldset className="space-y-3 rounded-2xl bg-surface p-4">
             <legend className="font-semibold">
               {t('packing.matchColumns')}
