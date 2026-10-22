@@ -65,6 +65,7 @@ export type {
   BatchItemInput,
   PackingListColumn,
   PackingListColumnMapping,
+  PackingListFile,
   PackingListPhoto,
   Expense,
   ExpenseCategory,

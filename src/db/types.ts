@@ -46,6 +46,25 @@ export interface PackingListPhoto {
   createdAt: Date
 }
 
+/**
+ * The original spreadsheet a trader imported, kept for traceability.
+ * `rowsImported` records how many stock items it produced, so a later review
+ * can tell whether the file actually became the stock on the batch.
+ */
+export interface PackingListFile {
+  id: number
+  batchId: number
+  filename: string
+  mimeType: string
+  size: number
+  rowsImported: number
+  data: Blob
+  createdAt: Date
+}
+
+/** Files above this size are not stored; the import still completes. */
+export const PACKING_LIST_FILE_SIZE_LIMIT = 2 * 1024 * 1024
+
 export type PackingListColumn =
   | 'name'
   | 'category'

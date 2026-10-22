@@ -477,6 +477,18 @@ const en = {
     perBalePrices: 'Prices in this file are for the whole bale',
     perBaleHelp:
       'Soko Book divides them by the quantity to get the price of one piece.',
+    sourceFiles: 'Imported files',
+    sourceFilesHelp:
+      'The files this stock came from are kept here, so you can check a price with your supplier later.',
+    fileRows_one: '{{count}} item added',
+    fileRows_other: '{{count}} items added',
+    openFile: 'Open file',
+    deleteFile: 'Delete',
+    deleteFileConfirm: 'Remove {{name}} from this phone? The stock stays.',
+    fileDeleted: 'File removed from this phone.',
+    fileDeleteError: 'Could not remove this file.',
+    fileTooBig:
+      'This file was too large to keep a copy of. The stock was still added.',
     oldExcel:
       'This is an old Excel file (.xls). Open it in Excel, choose “Save As”, pick “Excel Workbook (.xlsx)”, then choose the new file here.',
     notInFile: 'Not in file',
@@ -1202,6 +1214,18 @@ const sw = {
     optional: '(hiari)',
     perBalePrices: 'Bei kwenye faili hii ni ya bale lote',
     perBaleHelp: 'Soko Book inagawanya kwa idadi kupata bei ya kipande kimoja.',
+    sourceFiles: 'Faili zilizopakiwa',
+    sourceFilesHelp:
+      'Faili zilizoleta bidhaa hizi zimehifadhiwa hapa, ili uweze kuangalia bei na muuzaji wako baadaye.',
+    fileRows_one: 'bidhaa {{count}} imeongezwa',
+    fileRows_other: 'bidhaa {{count}} zimeongezwa',
+    openFile: 'Fungua faili',
+    deleteFile: 'Ondoa',
+    deleteFileConfirm: 'Kuondoa {{name}} kwenye simu hii? Bidhaa zinabaki.',
+    fileDeleted: 'Faili imeondolewa kwenye simu hii.',
+    fileDeleteError: 'Imeshindwa kuondoa faili hii.',
+    fileTooBig:
+      'Faili hii ilikuwa kubwa mno kunakili. Bidhaa bado zimeongezwa.',
     oldExcel:
       'Faili hii ni ya Excel ya zamani (.xls). Ifungue kwenye Excel, chagua “Save As”, kisha “Excel Workbook (.xlsx)”, kisha chagua faili mpya hapa.',
     notInFile: 'Haipo kwenye faili',

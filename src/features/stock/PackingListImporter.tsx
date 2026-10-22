@@ -23,7 +23,10 @@ const validationKeys: Record<string, string> = {
 }
 
 interface PackingListImporterProps {
-  onImported: (items: BatchItemInput[]) => Promise<void>
+  onImported: (
+    items: BatchItemInput[],
+    sourceFile?: { file: File; rowsImported: number },
+  ) => Promise<void>
 }
 
 export function PackingListImporter({ onImported }: PackingListImporterProps) {
@@ -37,6 +40,7 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
   const [error, setError] = useState<string | null>(null)
   const [isImporting, setIsImporting] = useState(false)
   const [pricesArePerBale, setPricesArePerBale] = useState(false)
+  const [sourceFile, setSourceFile] = useState<File | null>(null)
 
   const preview: PackingListPreviewRow[] = useMemo(
     () => validatePackingListRows(headers, rows, mapping, pricesArePerBale),
@@ -85,10 +89,12 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
       setHeaders(nextHeaders)
       setRows(nextRows)
       setMapping({ ...suggestedMapping, ...validRemembered })
+      setSourceFile(file)
     } catch (cause) {
       setHeaders([])
       setRows([])
       setMapping({})
+      setSourceFile(null)
       setError(cause instanceof Error ? cause.message : t('packing.readError'))
     }
   }
@@ -117,11 +123,17 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
     setError(null)
     try {
       await repositories.savePackingListMapping(mapping)
-      await onImported(goodItems)
+      await onImported(
+        goodItems,
+        sourceFile
+          ? { file: sourceFile, rowsImported: goodItems.length }
+          : undefined,
+      )
       setFilename('')
       setHeaders([])
       setRows([])
       setMapping({})
+      setSourceFile(null)
     } catch {
       setError(t('packing.importError'))
     } finally {

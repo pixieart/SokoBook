@@ -1,6 +1,8 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { PackingListFile as PackingListFileRecord } from '../../db'
+import { PackingListFiles } from './PackingListFiles'
 import { Link, useParams } from 'react-router-dom'
 import {
   batchProfit,
@@ -31,6 +33,7 @@ interface PackingListData {
   batch: Batch | undefined
   items: BatchItem[]
   photos: PackingListPhotoRecord[]
+  files: PackingListFileRecord[]
 }
 
 function createBlankRow(): ManualPackingRow {
@@ -140,6 +143,7 @@ export function PackingListPage() {
     batch: undefined,
     items: [],
     photos: [],
+    files: [],
   })
   const [loadError, setLoadError] = useState<string | null>(null)
   const [rows, setRows] = useState<ManualPackingRow[]>([createBlankRow()])
@@ -148,12 +152,39 @@ export function PackingListPage() {
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
 
+  function openPackingListFile(file: PackingListFileRecord) {
+    const url = URL.createObjectURL(file.data)
+    const opened = window.open(url, '_blank', 'noopener')
+    if (!opened) {
+      // Popup blocked (common on mobile): fall back to a download.
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = file.filename
+      anchor.click()
+    }
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+
+  async function deletePackingListFile(file: PackingListFileRecord) {
+    if (
+      !window.confirm(t('packing.deleteFileConfirm', { name: file.filename }))
+    ) {
+      return
+    }
+    try {
+      await repositories.deletePackingListFile(file.id)
+      setSaveNotice(t('packing.fileDeleted'))
+    } catch {
+      setPhotoError(t('packing.fileDeleteError'))
+    }
+  }
+
   useEffect(() => {
     if (!Number.isSafeInteger(batchId) || batchId <= 0) {
       return
     }
     const subscription = liveQuery(async () => {
-      const [batch, items, photos] = await Promise.all([
+      const [batch, items, photos, files] = await Promise.all([
         repositories
           .listBatches({ includeDeleted: true })
           .then((batches) =>
@@ -161,8 +192,9 @@ export function PackingListPage() {
           ),
         repositories.listBatchItems(batchId),
         listPackingListPhotos(batchId),
+        repositories.listPackingListFiles(batchId),
       ])
-      return { batch, items, photos }
+      return { batch, items, photos, files }
     }).subscribe({
       next: (nextData) => {
         setData(nextData)
@@ -219,8 +251,17 @@ export function PackingListPage() {
     ])
   }
 
-  async function saveItems(items: BatchItemInput[]) {
+  async function saveItems(
+    items: BatchItemInput[],
+    source?: { file: File; rowsImported: number },
+  ) {
     await repositories.createBatchItems(batchId, items)
+    if (source) {
+      // Storing the original file must never block saving the stock itself.
+      await repositories
+        .attachPackingListFile(batchId, source.file, source.rowsImported)
+        .catch(() => undefined)
+    }
     setSaveNotice(t('packing.added', { count: items.length }))
     window.setTimeout(() => setSaveNotice(null), 5000)
   }
@@ -317,6 +358,12 @@ export function PackingListPage() {
         </div>
       </section>
       <p className="text-sm text-muted">{t('packing.expectedHelp')}</p>
+
+      <PackingListFiles
+        files={data.files}
+        onOpen={openPackingListFile}
+        onDelete={(file) => void deletePackingListFile(file)}
+      />
 
       <PackingListManualEntry
         rows={rows}

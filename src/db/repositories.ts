@@ -22,11 +22,13 @@ import type {
   RestockOrder,
   PackingListColumnMapping,
   PackingListPhoto,
+  PackingListFile,
   Sale,
   SaleChanges,
   Settings,
   SupplierImportPreferences,
 } from './types'
+import { PACKING_LIST_FILE_SIZE_LIMIT } from './types'
 
 interface ListOptions {
   includeDeleted?: boolean
@@ -416,6 +418,49 @@ export function createRepositories(database: SokoBookDatabase) {
         .equals(batchId)
         .reverse()
         .sortBy('createdAt')
+    },
+
+    /**
+     * Keeps the spreadsheet a batch's stock came from, so a price can always be
+     * traced back to the supplier's own file. Oversized files are skipped
+     * rather than allowed to fill a phone's storage.
+     */
+    async attachPackingListFile(
+      batchId: number,
+      file: File,
+      rowsImported: number,
+    ): Promise<number | null> {
+      const batch = requireRecord(
+        await database.batches.get(batchId),
+        'Batch not found.',
+      )
+      if (batch.isDeleted) {
+        throw new Error('Files cannot be attached to a deleted batch.')
+      }
+      if (file.size > PACKING_LIST_FILE_SIZE_LIMIT) {
+        return null
+      }
+      return database.packingListFiles.add({
+        batchId,
+        filename: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        rowsImported,
+        data: file,
+        createdAt: new Date(),
+      })
+    },
+
+    async listPackingListFiles(batchId: number): Promise<PackingListFile[]> {
+      return database.packingListFiles
+        .where('batchId')
+        .equals(batchId)
+        .reverse()
+        .sortBy('createdAt')
+    },
+
+    async deletePackingListFile(id: number): Promise<void> {
+      await database.packingListFiles.delete(id)
     },
 
     async savePackingListMapping(

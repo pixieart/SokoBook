@@ -53,6 +53,16 @@ const requiredFields: Record<string, string[]> = {
   ownerWithdrawals: ['id', 'date', 'amount', 'note', 'isDeleted'],
   settings: ['id', 'language', 'isDeleted'],
   packingListPhotos: ['id', 'batchId', 'filename', 'image', 'createdAt'],
+  packingListFiles: [
+    'id',
+    'batchId',
+    'filename',
+    'mimeType',
+    'size',
+    'rowsImported',
+    'data',
+    'createdAt',
+  ],
   packingListMappings: ['id', 'mapping'],
   incomingDeliveries: [
     'id',

@@ -9,6 +9,7 @@ import type {
   OwnerWithdrawal,
   RestockOrder,
   PackingListColumnMapping,
+  PackingListFile,
   PackingListPhoto,
   Sale,
   Settings,
@@ -37,6 +38,7 @@ export class SokoBookDatabase extends Dexie {
   ownerWithdrawals!: EntityTable<OwnerWithdrawal, 'id'>
   settings!: EntityTable<StoredSettings, 'id'>
   packingListPhotos!: EntityTable<PackingListPhoto, 'id'>
+  packingListFiles!: EntityTable<PackingListFile, 'id'>
   packingListMappings!: EntityTable<StoredPackingListMapping, 'id'>
   incomingDeliveries!: EntityTable<IncomingDelivery, 'id'>
   incomingDeliveryItems!: EntityTable<IncomingDeliveryItem, 'id'>
@@ -233,6 +235,28 @@ export class SokoBookDatabase extends Dexie {
       ownerWithdrawals: '++id, date, isDeleted',
       settings: 'id, isDeleted',
       packingListPhotos: '++id, batchId, createdAt',
+      packingListMappings: 'id',
+      incomingDeliveries:
+        '++id, date, supplierKey, status, fingerprint, isDeleted',
+      incomingDeliveryItems: '++id, deliveryId, matchedItemId',
+      restockOrders: '++id, itemId, status, orderedAt',
+      supplierImportPreferences: 'id, supplierKey',
+      debtPayments: '++id, saleId, date, isDeleted',
+      stock: '++id',
+      money: '++id',
+    })
+
+    // v9: keep the original imported spreadsheet alongside its batch.
+    this.version(9).stores({
+      batches: '++id, isDeleted, buyDate',
+      batchItems:
+        '++id, batchId, isDeleted, [supplierKey+supplierSection+supplierCode]',
+      sales: '++id, date, batchId, itemId, isDeleted',
+      expenses: '++id, date, category, isDeleted',
+      ownerWithdrawals: '++id, date, isDeleted',
+      settings: 'id, isDeleted',
+      packingListPhotos: '++id, batchId, createdAt',
+      packingListFiles: '++id, batchId, createdAt',
       packingListMappings: 'id',
       incomingDeliveries:
         '++id, date, supplierKey, status, fingerprint, isDeleted',
