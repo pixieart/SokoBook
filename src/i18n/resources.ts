@@ -489,6 +489,7 @@ const en = {
     fileDeleteError: 'Could not remove this file.',
     fileTooBig:
       'This file was too large to keep a copy of. The stock was still added.',
+    unnamedItem: 'Unnamed item',
     oldExcel:
       'This is an old Excel file (.xls). Open it in Excel, choose “Save As”, pick “Excel Workbook (.xlsx)”, then choose the new file here.',
     notInFile: 'Not in file',
@@ -529,6 +530,7 @@ const en = {
     goodRows: 'Good rows: {{count}}',
     needsFix: 'Rows to fix: {{count}}',
     column: {
+      code: 'Item code',
       name: 'Item name',
       category: 'Category',
       quantity: 'Quantity',
@@ -537,7 +539,7 @@ const en = {
       marketPrice: 'Market price',
     },
     validation: {
-      missingName: 'Add an item name.',
+      missingName: 'Add an item code or name.',
       missingCategory: 'Add a category.',
       missingPrices: 'Add both BP and SP.',
       priceNumbers: 'BP and SP must be numbers.',
@@ -546,6 +548,7 @@ const en = {
       negativePrice: 'BP and SP cannot be below zero.',
       negativeMarket: 'Market price cannot be below zero.',
       spBelowBp: 'SP is below BP.',
+      duplicateCode: 'This item code appears twice in the file.',
     },
   },
   incoming: {
@@ -1226,6 +1229,7 @@ const sw = {
     fileDeleteError: 'Imeshindwa kuondoa faili hii.',
     fileTooBig:
       'Faili hii ilikuwa kubwa mno kunakili. Bidhaa bado zimeongezwa.',
+    unnamedItem: 'Bidhaa isiyo na jina',
     oldExcel:
       'Faili hii ni ya Excel ya zamani (.xls). Ifungue kwenye Excel, chagua “Save As”, kisha “Excel Workbook (.xlsx)”, kisha chagua faili mpya hapa.',
     notInFile: 'Haipo kwenye faili',
@@ -1265,6 +1269,7 @@ const sw = {
     goodRows: 'Mistari mizuri: {{count}}',
     needsFix: 'Mistari ya kurekebisha: {{count}}',
     column: {
+      code: 'Msimbo wa bidhaa',
       name: 'Jina la bidhaa',
       category: 'Aina',
       quantity: 'Idadi',
@@ -1273,7 +1278,7 @@ const sw = {
       marketPrice: 'Bei ya soko',
     },
     validation: {
-      missingName: 'Weka jina la bidhaa.',
+      missingName: 'Weka msimbo au jina la bidhaa.',
       missingCategory: 'Weka aina.',
       missingPrices: 'Weka BP na SP.',
       priceNumbers: 'BP na SP lazima ziwe namba.',
@@ -1282,6 +1287,7 @@ const sw = {
       negativePrice: 'BP na SP haziwezi kuwa chini ya sifuri.',
       negativeMarket: 'Bei ya soko haiwezi kuwa chini ya sifuri.',
       spBelowBp: 'SP iko chini ya BP.',
+      duplicateCode: 'Msimbo huu umeonekana mara mbili kwenye faili.',
     },
   },
   incoming: {

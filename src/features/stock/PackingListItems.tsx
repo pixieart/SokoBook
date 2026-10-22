@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next'
 import type { BatchItem, BatchItemInput } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
 
+/** Code identifies the item; the description is the readable fallback. */
+function itemDisplayLabel(item: BatchItem, unnamed: string): string {
+  const code = item.code?.trim()
+  const name = item.name?.trim()
+  if (code && name && code !== name) return `${code} · ${name}`
+  return code || name || unnamed
+}
+
 interface PackingListItemsProps {
   items: BatchItem[]
   onSave: (id: number, changes: BatchItemInput) => Promise<void>
@@ -210,7 +218,9 @@ export function PackingListItems({
             ) : (
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{item.name}</p>
+                  <p className="truncate font-semibold">
+                    {itemDisplayLabel(item, t('packing.unnamedItem'))}
+                  </p>
                   <p className="text-sm text-muted">
                     {item.category} · {item.quantityRemaining}/{item.quantity}{' '}
                     {t('packing.left')}

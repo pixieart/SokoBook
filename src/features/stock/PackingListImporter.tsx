@@ -11,8 +11,10 @@ import {
 import type { PackingListPreviewRow } from './packingListImport'
 
 const validationKeys: Record<string, string> = {
-  'Add an item name.': 'packing.validation.missingName',
+  'Add an item code or name.': 'packing.validation.missingName',
   'Add a category.': 'packing.validation.missingCategory',
+  'This item code appears twice in the file.':
+    'packing.validation.duplicateCode',
   'Add both BP and SP.': 'packing.validation.missingPrices',
   'BP and SP must be numbers.': 'packing.validation.priceNumbers',
   'Quantity must be a number above zero.': 'packing.validation.quantity',

@@ -191,3 +191,93 @@ describe('validatePackingListRows with per-bale prices', () => {
     expect(row.item).toMatchObject({ marketPrice: 2500 })
   })
 })
+
+describe('item codes in packing lists', () => {
+  const headers = ['Code', 'Description', 'Category', 'Qty', 'BP', 'SP']
+  const mapping = {
+    code: 'Code',
+    name: 'Description',
+    category: 'Category',
+    quantity: 'Qty',
+    buyingPrice: 'BP',
+    sellingPrice: 'SP',
+  } as const
+
+  it('keeps the code on the imported item, normalised', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [[' 03hb ', 'Mens trouser', 'Trousers', 12, 1500, 2400]],
+      mapping,
+    )
+    expect(row.item).toMatchObject({ code: '03HB', name: 'Mens trouser' })
+  })
+
+  it('accepts a row with a code but no description', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['03H', '', 'Trousers', 12, 1500, 2400]],
+      mapping,
+    )
+    expect(row.errors).toHaveLength(0)
+    expect(row.item).toMatchObject({ code: '03H', name: '' })
+  })
+
+  it('accepts a row with a description but no code', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['', 'Mens trouser', 'Trousers', 12, 1500, 2400]],
+      mapping,
+    )
+    expect(row.errors).toHaveLength(0)
+    expect(row.item).not.toHaveProperty('code')
+  })
+
+  it('rejects a row with neither a code nor a description', () => {
+    const [row] = validatePackingListRows(
+      headers,
+      [['', '', 'Trousers', 12, 1500, 2400]],
+      mapping,
+    )
+    expect(row.errors).toContain('Add an item code or name.')
+    expect(row.item).toBeNull()
+  })
+
+  it('flags a code repeated within the same file', () => {
+    const preview = validatePackingListRows(
+      headers,
+      [
+        ['03H', 'Mens trouser', 'Trousers', 12, 1500, 2400],
+        ['03h', 'Mens trouser again', 'Trousers', 6, 1500, 2400],
+      ],
+      mapping,
+    )
+    expect(preview[0].errors).toContain(
+      'This item code appears twice in the file.',
+    )
+    expect(preview[1].errors).toContain(
+      'This item code appears twice in the file.',
+    )
+    expect(preview.every((row) => row.item === null)).toBe(true)
+  })
+
+  it('does not treat an absent code column as a duplicate', () => {
+    const [row] = validatePackingListRows(
+      ['Item', 'Category', 'Qty', 'BP', 'SP'],
+      [['Mens trouser', 'Trousers', 12, 1500, 2400]],
+      {
+        name: 'Item',
+        category: 'Category',
+        quantity: 'Qty',
+        buyingPrice: 'BP',
+        sellingPrice: 'SP',
+      },
+    )
+    expect(row.errors).toHaveLength(0)
+  })
+
+  it('maps a supplier CODE header automatically', () => {
+    expect(
+      suggestColumnMapping(['CODE', 'DESCRIPTION', 'QTY', 'BP', 'SP']),
+    ).toMatchObject({ code: 'CODE', name: 'DESCRIPTION' })
+  })
+})

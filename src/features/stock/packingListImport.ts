@@ -9,7 +9,8 @@ export const packingListColumns: {
   label: string
   required: boolean
 }[] = [
-  { key: 'name', label: 'Item name', required: true },
+  { key: 'code', label: 'Item code', required: false },
+  { key: 'name', label: 'Item name', required: false },
   { key: 'category', label: 'Category', required: true },
   { key: 'quantity', label: 'Quantity', required: true },
   { key: 'buyingPrice', label: 'Buying price (BP)', required: true },
@@ -52,6 +53,7 @@ function normalizeHeader(header: string): string {
 }
 
 const headerAliases: Partial<Record<PackingListColumn, string[]>> = {
+  code: ['code', 'itemcode', 'productcode', 'sku', 'msimbo', 'ref'],
   name: ['name', 'item', 'itemname', 'description', 'product', 'productname'],
   category: ['category', 'type', 'kind', 'section'],
   quantity: ['quantity', 'qty', 'pieces', 'pcs', 'count'],
@@ -117,8 +119,21 @@ export function validatePackingListRows(
     Object.fromEntries(headers.map((header, index) => [header, row[index]])),
   )
 
+  // Codes identify an item, so a repeat within one file is almost always a
+  // mistake that would create two stock lines for the same thing.
+  const seenCodes = new Map<string, number>()
+  rowsByHeader.forEach((row) => {
+    const code = cellText(mapping.code ? row[mapping.code] : '')
+      .replace(/\s+/g, '')
+      .toLocaleUpperCase()
+    if (code) seenCodes.set(code, (seenCodes.get(code) ?? 0) + 1)
+  })
+
   return rowsByHeader.map((row, index) => {
     const errors: string[] = []
+    const code = cellText(mapping.code ? row[mapping.code] : '')
+      .replace(/\s+/g, '')
+      .toLocaleUpperCase()
     const name = cellText(mapping.name ? row[mapping.name] : '')
     const category = cellText(mapping.category ? row[mapping.category] : '')
     const quantityText = mapping.quantity ? row[mapping.quantity] : ''
@@ -157,8 +172,11 @@ export function validatePackingListRows(
           ? perPiecePrice(rawMarketPrice, quantity as number)
           : rawMarketPrice
 
-    if (!name) {
-      errors.push('Add an item name.')
+    if (!name && !code) {
+      errors.push('Add an item code or name.')
+    }
+    if (code && (seenCodes.get(code) ?? 0) > 1) {
+      errors.push('This item code appears twice in the file.')
     }
     if (!category) {
       errors.push('Add a category.')
@@ -208,6 +226,7 @@ export function validatePackingListRows(
     return {
       rowNumber: index + 2,
       item: {
+        ...(code ? { code } : {}),
         name,
         category,
         quantity,
