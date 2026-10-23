@@ -95,35 +95,41 @@ export function ConnectivityAndInstall() {
         </p>
       )}
       {showInstall && (
-        <aside className="flex items-center justify-between gap-3 rounded-xl bg-surface p-3 shadow-sm">
-          <div className="text-sm">
-            <p className="font-semibold">{t('app.install')}</p>
-            <p className="text-muted">
-              {isIos ? t('app.installIos') : t('app.installHelp')}
+        <aside
+          aria-label={t('app.install')}
+          className="flex items-center gap-2 rounded-xl bg-surface p-3 shadow-lg ring-1 ring-line"
+        >
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="font-semibold leading-snug">{t('app.install')}</p>
+            <p className="mt-0.5 text-xs leading-snug text-muted">
+              {isIos ? t('app.installIos') : t('app.installShort')}
             </p>
             {installError && (
-              <p role="alert" className="text-danger-text">
+              <p role="alert" className="mt-1 text-xs text-danger-text">
                 {t('app.installFailed')}
               </p>
             )}
           </div>
-          {installPrompt ? (
-            <button
-              type="button"
-              onClick={() => void install()}
-              className="min-h-12 shrink-0 rounded-xl bg-brand-500 px-3 font-semibold text-white"
-            >
-              {t('app.install')}
-            </button>
-          ) : (
+          <div className="flex shrink-0 items-center gap-1">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={() => void install()}
+                className="min-h-11 rounded-lg bg-brand-500 px-3 text-sm font-semibold text-white"
+              >
+                {t('app.install')}
+              </button>
+            )}
+            {/* Always dismissible, whether or not the browser offers install. */}
             <button
               type="button"
               onClick={() => setDismissed(true)}
-              className="min-h-12 shrink-0 rounded-xl px-3 font-semibold text-brand-500"
+              aria-label={t('app.dismiss')}
+              className="flex size-11 items-center justify-center rounded-lg text-lg text-muted"
             >
-              {t('app.dismiss')}
+              ×
             </button>
-          )}
+          </div>
         </aside>
       )}
     </div>

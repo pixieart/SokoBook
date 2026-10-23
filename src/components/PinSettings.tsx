@@ -103,6 +103,10 @@ export function PinSettings() {
             {notice}
           </p>
         )}
+        {/* Explain the disabled button instead of leaving a trader tapping it. */}
+        {pin.length < 4 || confirmation.length < 4 ? (
+          <p className="text-sm text-muted">{t('settings.pinNeedsBoth')}</p>
+        ) : null}
         <button
           type="submit"
           disabled={isSaving || pin.length < 4 || confirmation.length < 4}

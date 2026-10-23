@@ -13,6 +13,8 @@ export function HomePage() {
     items,
     sales,
   )
+  const hasNoData =
+    stock.itemsRemaining === 0 && week.sales === 0 && sales.length === 0
 
   if (isLoading) {
     return (
@@ -80,48 +82,81 @@ export function HomePage() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link
-          to="/sales"
-          className="flex min-h-14 items-center justify-center rounded-2xl bg-accent-lime px-4 py-3 text-center font-bold text-on-accent transition-colors hover:bg-accent-lime-700"
-        >
-          {t('home.recordSale')}
-        </Link>
-        <Link
-          to="/stock"
-          className="flex min-h-14 items-center justify-center rounded-2xl bg-surface px-4 py-3 text-center font-semibold text-brand-500 ring-1 ring-line transition-colors hover:bg-brand-50"
-        >
-          {t('home.viewStock')}
-        </Link>
-      </div>
+      {/* With no data the hero CTA and the Get started card already carry the
+          next steps, so this row would repeat them. */}
+      {hasNoData ? null : (
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            to="/sales"
+            className="flex min-h-14 items-center justify-center rounded-2xl bg-accent-lime px-4 py-3 text-center font-bold text-on-accent transition-colors hover:bg-accent-lime-700"
+          >
+            {t('home.recordSale')}
+          </Link>
+          <Link
+            to="/stock"
+            className="flex min-h-14 items-center justify-center rounded-2xl bg-surface px-4 py-3 text-center font-semibold text-brand-500 ring-1 ring-line transition-colors hover:bg-brand-50"
+          >
+            {t('home.viewStock')}
+          </Link>
+        </div>
+      )}
 
-      {/* Stat tiles: one column on phones, up to four across on desktop. */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile
-          label={t('home.stockOnHand')}
-          value={String(stock.itemsRemaining)}
-          detail={`${t('home.piecesLabel')} · ${formatKes(stock.costValue)}`}
-        />
-        <StatTile
-          label={t('home.thisWeek')}
-          value={formatKes(week.sales)}
-          detail={`${t('home.weekProfit')} ${formatKes(week.profit)}`}
-          to="/money"
-          action={t('home.viewMoney')}
-        />
-        <StatTile
-          label={t('home.lowStock')}
-          value={String(lowStock.length)}
-          detail={lowStock.length ? t('home.lowStockHelp') : t('home.allGood')}
-          tone={lowStock.length ? 'warning' : 'normal'}
-        />
-        <StatTile
-          label={t('home.slowStockTitle')}
-          value={String(stock.slowBatchCount)}
-          detail={t('home.slowBatches', { count: stock.slowBatchCount })}
-          tone={stock.slowBatchCount ? 'warning' : 'normal'}
-        />
-      </div>
+      {/*
+        A trader with no stock faces four cards of zero, which takes a whole
+        screen to say nothing. Show one clear next step instead, and reveal the
+        tiles once there is something to report.
+      */}
+      {hasNoData ? (
+        <div className="rounded-2xl bg-surface p-5 ring-1 ring-line">
+          <p className="font-semibold">{t('home.getStarted')}</p>
+          <p className="mt-1 text-sm text-muted">{t('home.getStartedHelp')}</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <Link
+              to="/stock"
+              className="flex min-h-12 items-center justify-center rounded-xl bg-brand-500 px-4 font-semibold text-white"
+            >
+              {t('home.addStock')}
+            </Link>
+            <Link
+              to="/receiving"
+              className="flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-brand-500 ring-1 ring-brand-500"
+            >
+              {t('stock.receive')}
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatTile
+            label={t('home.stockOnHand')}
+            value={String(stock.itemsRemaining)}
+            detail={`${formatKes(stock.costValue)} ${t('home.stockValue')}`}
+          />
+          <StatTile
+            label={t('home.thisWeek')}
+            value={formatKes(week.sales)}
+            detail={`${t('home.weekProfit')} ${formatKes(week.profit)}`}
+            to="/money"
+            action={t('home.viewMoney')}
+          />
+          <StatTile
+            label={t('home.lowStock')}
+            value={String(lowStock.length)}
+            detail={lowStock.length ? t('home.lowStockHelp') : t('home.allGood')}
+            tone={lowStock.length ? 'warning' : 'normal'}
+          />
+          <StatTile
+            label={t('home.slowStockTitle')}
+            value={String(stock.slowBatchCount)}
+            detail={
+              stock.slowBatchCount === 0
+                ? t('home.noSlowStock')
+                : t('home.slowBatches', { count: stock.slowBatchCount })
+            }
+            tone={stock.slowBatchCount ? 'warning' : 'normal'}
+          />
+        </div>
+      )}
     </section>
   )
 }

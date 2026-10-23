@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { Batch, BatchItem, PaymentMethod } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
 
@@ -73,6 +74,26 @@ export function SellForm({
     unitPrice >= 0
       ? Math.round(saleQuantity * unitPrice)
       : 0
+
+  // With nothing in stock the form cannot be completed, so offer the next step
+  // instead of a page of disabled controls.
+  if (items.length === 0 && !isEditing) {
+    return (
+      <section className="space-y-5">
+        <h1 className="text-2xl font-bold">{t('sale.record')}</h1>
+        <div className="rounded-2xl bg-surface p-5 ring-1 ring-line">
+          <p className="font-semibold">{t('sale.noStockTitle')}</p>
+          <p className="mt-1 text-sm text-muted">{t('sale.noStockSell')}</p>
+          <Link
+            to="/stock"
+            className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-accent-lime px-4 font-bold text-on-accent"
+          >
+            {t('home.viewStock')}
+          </Link>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <form className="space-y-5" onSubmit={onSubmit}>
