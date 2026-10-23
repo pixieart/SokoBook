@@ -99,6 +99,69 @@ function validateBatchItem(item: BatchItemInput): number {
   return quantityRemaining
 }
 
+/**
+ * Two live stock lines with the same code split that item's sales between
+ * them, so each one looks emptier than the shelf really is. A code is scoped
+ * to its supplier and section, because the same short code is reused by
+ * different wholesalers and across menswear/womenswear.
+ */
+export const DUPLICATE_CODE_ERROR = 'DUPLICATE_ITEM_CODE'
+
+function codeScope(
+  item: Pick<BatchItem, 'code' | 'supplierKey' | 'supplierSection'>,
+) {
+  const code = item.code?.replace(/\s+/g, '').toLocaleUpperCase()
+  if (!code) return null
+  const supplier = item.supplierKey?.trim().toLocaleLowerCase() ?? ''
+  const section = item.supplierSection?.trim().toLocaleLowerCase() ?? ''
+  return { code, supplier, section }
+}
+
+function sameScope(
+  left: ReturnType<typeof codeScope>,
+  right: ReturnType<typeof codeScope>,
+): boolean {
+  return Boolean(
+    left &&
+    right &&
+    left.code === right.code &&
+    left.supplier === right.supplier &&
+    left.section === right.section,
+  )
+}
+
+async function assertCodesAreNotDuplicated(
+  database: SokoBookDatabase,
+  inputs: readonly BatchItemInput[],
+  ignoreIds: readonly number[] = [],
+): Promise<void> {
+  const wanted = inputs
+    .map((input) => codeScope(input))
+    .filter((scope): scope is NonNullable<typeof scope> => scope !== null)
+  if (wanted.length === 0) return
+
+  // Collisions inside the same request (one import, two rows) count too.
+  for (let index = 0; index < wanted.length; index += 1) {
+    if (
+      wanted.slice(index + 1).some((other) => sameScope(wanted[index], other))
+    ) {
+      throw new Error(DUPLICATE_CODE_ERROR)
+    }
+  }
+
+  const existing = await database.batchItems.toArray()
+  const ignored = new Set(ignoreIds)
+  for (const scope of wanted) {
+    const clash = existing.find(
+      (item) =>
+        !item.isDeleted &&
+        !ignored.has(item.id) &&
+        sameScope(codeScope(item), scope),
+    )
+    if (clash) throw new Error(DUPLICATE_CODE_ERROR)
+  }
+}
+
 async function listRecords<T extends SoftDeletable>(
   table: AutoIdTable<T>,
   options: ListOptions = {},
@@ -295,6 +358,7 @@ export function createRepositories(database: SokoBookDatabase) {
           if (batch.isDeleted) {
             throw new Error('Items cannot be added to a deleted batch.')
           }
+          await assertCodesAreNotDuplicated(database, inputs)
           return database.batchItems.bulkAdd(records, { allKeys: true })
         },
       )
@@ -328,6 +392,8 @@ export function createRepositories(database: SokoBookDatabase) {
             ...merged,
             quantityRemaining: quantity - soldQuantity,
           })
+          // Editing a code must not land on one another item already uses.
+          await assertCodesAreNotDuplicated(database, [merged], [id])
           await database.batchItems.update(id, {
             ...changes,
             ...(changes.code !== undefined

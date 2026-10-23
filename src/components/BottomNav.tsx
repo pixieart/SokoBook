@@ -67,13 +67,21 @@ export function AppNav() {
         </ul>
       </nav>
 
-      {/* Tablet and up: fixed sidebar. Extra width goes to content. */}
+      {/* Tablet and up: fixed sidebar. Sell leads, since it is the daily action. */}
       <nav
         aria-label={t('app.nav.main')}
-        className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 border-r border-line bg-surface px-4 py-6 md:flex"
+        className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-4 border-r border-line bg-surface px-4 py-6 md:flex"
       >
         <h1 className="px-2 text-lg font-bold text-brand-500">Soko Book</h1>
-        <ul className="flex flex-col gap-1">
+        <Link
+          to={sell.to}
+          aria-current={sellActive ? 'page' : undefined}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-lime px-4 font-bold text-on-accent shadow-sm transition-colors hover:bg-accent-lime-700"
+        >
+          <PlusIcon className="size-5" />
+          {sell.label}
+        </Link>
+        <ul className="flex flex-col gap-1 border-t border-line-soft pt-4">
           <NavItemLink item={home} active={isActive(home.to)} variant="side" />
           <NavItemLink
             item={stock}
@@ -87,14 +95,6 @@ export function AppNav() {
           />
           <NavItemLink item={more} active={isActive(more.to)} variant="side" />
         </ul>
-        <Link
-          to={sell.to}
-          aria-current={sellActive ? 'page' : undefined}
-          className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-lime px-4 font-bold text-on-accent shadow-sm transition-colors hover:bg-accent-lime-700"
-        >
-          <PlusIcon className="size-5" />
-          {sell.label}
-        </Link>
       </nav>
     </>
   )

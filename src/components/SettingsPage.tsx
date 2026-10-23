@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppPreferences } from './appPreferencesContext'
 import { PinSettings } from './PinSettings'
+import { StorageStatus } from './StorageStatus'
 import { YourDataSection } from './YourDataSection'
 import { createFeedbackUrl } from './feedback'
 
@@ -82,6 +83,7 @@ export function SettingsPage() {
         </span>
       </label>
       <PinSettings />
+      <StorageStatus />
       <YourDataSection />
       <a
         href={createFeedbackUrl(

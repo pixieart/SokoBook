@@ -92,9 +92,6 @@ function ApplicationShell() {
             raising the nav height cannot silently clip page content.
           */}
           <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
-            <div className="mb-4">
-              <ConnectivityAndInstall />
-            </div>
             <Suspense fallback={<p role="status">{t('app.loading')}</p>}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
@@ -123,6 +120,13 @@ function ApplicationShell() {
               </Routes>
             </Suspense>
           </main>
+        </div>
+
+        {/* Status messages float above the content instead of pushing it down. */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-3xl px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:left-60 md:pb-6">
+          <div className="pointer-events-auto">
+            <ConnectivityAndInstall />
+          </div>
         </div>
       </div>
     </BrowserRouter>

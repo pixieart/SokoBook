@@ -184,24 +184,26 @@ export function StockPage() {
         </p>
       )}
 
-      <Link
-        to="/stock/general"
-        className="flex min-h-12 items-center justify-center rounded-xl bg-ink px-4 font-semibold text-white"
-      >
-        {t('stock.general')}
-      </Link>
-      <Link
-        to="/stock/restock"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
-      >
-        {t('stock.restock')}
-      </Link>
-      <Link
-        to="/receiving"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 font-semibold text-brand-500"
-      >
-        {t('stock.receive')}
-      </Link>
+      <nav className="grid gap-2 sm:grid-cols-3" aria-label={t('stock.tools')}>
+        <Link
+          to="/stock/general"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-ink px-4 text-center font-semibold text-white"
+        >
+          {t('stock.general')}
+        </Link>
+        <Link
+          to="/stock/restock"
+          className="flex min-h-14 items-center justify-center rounded-xl px-4 text-center font-semibold text-brand-500 ring-1 ring-brand-500"
+        >
+          {t('stock.restock')}
+        </Link>
+        <Link
+          to="/receiving"
+          className="flex min-h-14 items-center justify-center rounded-xl px-4 text-center font-semibold text-brand-500 ring-1 ring-brand-500"
+        >
+          {t('stock.receive')}
+        </Link>
+      </nav>
 
       {isFormOpen && (
         <BatchForm
@@ -295,8 +297,8 @@ export function StockPage() {
                       )}
                     </span>
                     <span className="mt-1 block text-sm text-muted">
-                      {summary.remainingQuantity}{' '}
-                      {unitLabel(batch.unit, summary.remainingQuantity, t)}{' '}
+                      {unitLabel(batch.unit, summary.remainingQuantity, t)}
+                      {' · '}
                       {t('stock.left', { count: summary.remainingQuantity })}
                     </span>
                     <span className="mt-3 block text-sm text-muted">
@@ -311,14 +313,20 @@ export function StockPage() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(summary.percentSold)}
-                      className="mt-2 block h-3 overflow-hidden rounded-full bg-line-track"
+                      className={`mt-2 block h-3 overflow-hidden rounded-full ${
+                        summary.percentSold > 0
+                          ? 'bg-line-track'
+                          : 'bg-line-soft'
+                      }`}
                     >
-                      <span
-                        className="block h-full rounded-full bg-brand-500"
-                        style={{
-                          width: `${Math.min(100, summary.percentSold)}%`,
-                        }}
-                      />
+                      {summary.percentSold > 0 && (
+                        <span
+                          className="block h-full rounded-full bg-brand-500"
+                          style={{
+                            width: `${Math.min(100, summary.percentSold)}%`,
+                          }}
+                        />
+                      )}
                     </span>
                     <span className="mt-2 flex min-h-12 items-center justify-between border-t border-line-soft pt-2 font-semibold text-brand-500">
                       <span>{t('stock.viewDetails')}</span>

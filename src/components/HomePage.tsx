@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { PlusIcon } from './icons'
 import { useSalesData } from '../features/sales/useSalesData'
 import { buildHomeSummary } from '../features/home/homeSummary'
 import { formatKes } from '../i18n/formatKes'
@@ -42,23 +43,40 @@ export function HomePage() {
         rather than a bank app. One dominant number, per the reference design.
       */}
       <div className="market-photo overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6">
-        <p className="text-sm font-medium text-white/80">
-          {t('home.salesToday')}
-        </p>
-        <p className="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          {formatKes(today.salesTotal)}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span className="text-white/80">
-            {t('home.salesCount', { count: today.salesCount })}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-900/40 px-2.5 py-1 font-semibold">
-            <span className="size-1.5 rounded-full bg-accent-lime" />
-            {t('home.profitToday')} {formatKes(today.profit)}
-          </span>
-        </div>
-        {today.salesCount === 0 && (
-          <p className="mt-3 text-sm text-white/70">{t('home.noSalesToday')}</p>
+        {today.salesCount === 0 ? (
+          <>
+            <p className="text-sm font-medium text-white/80">
+              {t('home.salesToday')}
+            </p>
+            <p className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              {t('home.noSalesToday')}
+            </p>
+            <Link
+              to="/sales"
+              className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent-lime px-4 font-bold text-on-accent"
+            >
+              <PlusIcon className="size-5" />
+              {t('home.recordSale')}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="text-sm font-medium text-white/80">
+              {t('home.salesToday')}
+            </p>
+            <p className="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              {formatKes(today.salesTotal)}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <span className="text-white/80">
+                {t('home.salesCount', { count: today.salesCount })}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-900/40 px-2.5 py-1 font-semibold">
+                <span className="size-1.5 rounded-full bg-accent-lime" />
+                {t('home.profitToday')} {formatKes(today.profit)}
+              </span>
+            </div>
+          </>
         )}
       </div>
 
@@ -81,8 +99,8 @@ export function HomePage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           label={t('home.stockOnHand')}
-          value={t('home.itemsRemaining', { count: stock.itemsRemaining })}
-          detail={`${t('home.stockValue')} ${formatKes(stock.costValue)}`}
+          value={String(stock.itemsRemaining)}
+          detail={`${t('home.piecesLabel')} · ${formatKes(stock.costValue)}`}
         />
         <StatTile
           label={t('home.thisWeek')}
@@ -133,7 +151,7 @@ function StatTile({
       <p className="mt-1 font-display text-2xl font-bold tracking-tight">
         {value}
       </p>
-      <p className="mt-1 text-sm text-muted">{detail}</p>
+      <p className="mt-1 text-sm leading-snug text-muted">{detail}</p>
       {to && action && (
         <Link
           to={to}

@@ -157,7 +157,9 @@ a {
 /*
  * Gikomba market photo behind the Home hero. The overlay is measured, not
  * guessed: the brightest pixel behind the text is #D2ECEB, which needs 0.61
- * alpha at the top stop for the small white label to reach 4.5:1.
+ * alpha for the small white label to reach 4.5:1. Text occupies the top half,
+ * so lightening the top of this gradient breaks AA (it drops to 3.4:1).
+ * Re-run the contrast check before changing these values.
  */
 .market-photo {
   background-image:

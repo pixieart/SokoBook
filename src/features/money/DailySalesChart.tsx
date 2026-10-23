@@ -23,6 +23,16 @@ export function DailySalesChart({ days, language }: DailySalesChartProps) {
     { weekday: 'short' },
   )
 
+  // An empty week renders a row of grey tracks, which reads as a broken chart.
+  // Show the message instead of the bars.
+  if (peakIndex === -1) {
+    return (
+      <p className="rounded-xl bg-surface-muted p-4 text-sm text-muted">
+        {t('money.noDaily')}
+      </p>
+    )
+  }
+
   return (
     <div role="img" aria-label={t('money.dailyChart')} className="space-y-2">
       {days.map((day, index) => {
@@ -59,14 +69,11 @@ export function DailySalesChart({ days, language }: DailySalesChartProps) {
                 isPeak ? 'font-bold text-ink' : 'font-semibold text-ink-soft'
               }`}
             >
-              {formatKes(day.total)}
+              {day.total === 0 ? '—' : formatKes(day.total)}
             </span>
           </div>
         )
       })}
-      {peakIndex === -1 && (
-        <p className="pt-1 text-sm text-muted">{t('money.noDaily')}</p>
-      )}
     </div>
   )
 }

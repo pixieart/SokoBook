@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BatchItemInput, PackingListColumn } from '../../db'
 import { repositories } from '../../db'
+import { DUPLICATE_CODE_ERROR } from '../../db/repositories'
 import {
   packingListColumns,
   parseCsv,
@@ -136,8 +137,12 @@ export function PackingListImporter({ onImported }: PackingListImporterProps) {
       setRows([])
       setMapping({})
       setSourceFile(null)
-    } catch {
-      setError(t('packing.importError'))
+    } catch (cause) {
+      setError(
+        cause instanceof Error && cause.message === DUPLICATE_CODE_ERROR
+          ? t('packing.duplicateCodeBlocked')
+          : t('packing.importError'),
+      )
     } finally {
       setIsImporting(false)
     }

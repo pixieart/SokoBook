@@ -91,270 +91,329 @@ export function SellForm({
         )}
       </div>
 
-      <div>
-        <label
-          htmlFor="item-search"
-          className="mb-2 block text-sm font-medium text-muted"
-        >
-          {t('sale.whatSold')}
-        </label>
-        <input
-          id="item-search"
-          type="search"
-          value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder={t('sale.search')}
-          className="mb-2 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-        />
-        {filteredItems.length > 0 ? (
-          <select
-            aria-label={t('sale.choose')}
-            value={selectedItemId ?? ''}
-            onChange={(event) => onItemChange(Number(event.target.value))}
-            className="min-h-16 w-full rounded-2xl border-2 border-brand-500 bg-brand-100 px-4 py-3 font-semibold outline-none focus:ring-2 focus:ring-brand-500/20"
-          >
-            <option value="" disabled>
-              {t('sale.choose')}
-            </option>
-            {filteredItems.map((item) => {
-              const isUnavailable =
-                item.quantityRemaining === 0 && item.id !== selectedItemId
-              return (
-                <option key={item.id} value={item.id} disabled={isUnavailable}>
-                  {item.code
-                    ? item.name && item.name !== item.code
-                      ? `${item.code} · ${item.name}`
-                      : item.code
-                    : item.name}{' '}
-                  · {item.supplierSection ?? item.category} ·{' '}
-                  {formatKes(item.buyingPrice)} BP ·{' '}
-                  {formatKes(item.sellingPrice)} SP —{' '}
-                  {isUnavailable
-                    ? t('sale.soldOut')
-                    : t('sale.piecesLeft', {
-                        count: item.quantityRemaining,
-                      })}
-                </option>
-              )
-            })}
-          </select>
-        ) : (
-          <p className="rounded-xl bg-surface p-4 text-sm text-muted">
-            {items.length === 0 ? t('sale.noStock') : t('sale.noMatch')}
-          </p>
-        )}
-      </div>
-
-      {selectedItem && (
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <p className="text-lg font-bold">
-            {selectedItem.code
-              ? selectedItem.name && selectedItem.name !== selectedItem.code
-                ? `${selectedItem.code} · ${selectedItem.name}`
-                : selectedItem.code
-              : selectedItem.name}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-            <span>BP {formatKes(selectedItem.buyingPrice)}</span>
-            <span>SP {formatKes(selectedItem.sellingPrice)}</span>
-            <span>{selectedItem.quantityRemaining} pieces left</span>
-          </div>
-        </div>
-      )}
-
-      <div>
-        <label
-          htmlFor="sale-quantity"
-          className="mb-2 block text-sm font-medium text-muted"
-        >
-          {t('sale.howMany')}
-        </label>
-        <div className="flex items-center justify-center gap-6">
-          <button
-            type="button"
-            aria-label={t('sale.decrease')}
-            disabled={!Number.isFinite(saleQuantity) || saleQuantity <= 1}
-            onClick={() =>
-              onQuantityChange(String(Math.max(1, saleQuantity - 1)))
-            }
-            className="size-14 rounded-full border border-line-strong bg-surface text-2xl font-medium disabled:opacity-40"
-          >
-            −
-          </button>
-          <input
-            id="sale-quantity"
-            aria-label={t('sale.quantity')}
-            type="number"
-            min="1"
-            step="1"
-            inputMode="numeric"
-            value={quantity}
-            onChange={(event) => onQuantityChange(event.target.value)}
-            className="w-20 border-0 bg-transparent text-center text-3xl font-bold outline-none"
-          />
-          <button
-            type="button"
-            aria-label={t('sale.increase')}
-            disabled={
-              isSaving ||
-              !selectedItem ||
-              !Number.isFinite(saleQuantity) ||
-              saleQuantity >= availableQuantity
-            }
-            onClick={() => onQuantityChange(String(saleQuantity + 1))}
-            className="size-14 rounded-full border border-line-strong bg-surface text-2xl font-medium disabled:opacity-40"
-          >
-            +
-          </button>
-        </div>
-        {selectedItem && (
-          <p className="mt-2 text-center text-sm text-muted">
-            {t('sale.left', { count: selectedItem.quantityRemaining })}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between gap-2">
+      {/*
+        Phone: one column, form then total.
+        Desktop: the form on the left and the money summary on the right, so a
+        trader at a laptop does not scroll past a form to see the total.
+      */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        {/* min-w-0 stops the grid item from expanding past its track, which
+          otherwise pushes the whole card wider than a phone screen. */}
+        <div className="min-w-0 space-y-5">
           <div>
-            <p className="text-sm font-medium text-muted">
-              {t('sale.priceEach')}
-            </p>
-            <p className="text-xl font-bold">{formatKes(Number(price) || 0)}</p>
-          </div>
-          {!isChangingPrice ? (
-            <button
-              type="button"
-              onClick={onChangePrice}
-              className="min-h-12 rounded-xl border border-brand-500 px-4 font-semibold text-brand-500"
+            <label
+              htmlFor="item-search"
+              className="mb-2 block text-sm font-medium text-muted"
             >
-              {t('sale.changePrice')}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onUseListedPrice}
-              className="min-h-12 rounded-xl px-3 font-semibold text-brand-500"
-            >
-              {t('sale.useSp')}
-            </button>
-          )}
-        </div>
-        {isChangingPrice && (
-          <div className="mt-3 space-y-3">
-            <label htmlFor="sale-price" className="sr-only">
-              {t('sale.newPrice')}
+              {t('sale.whatSold')}
             </label>
             <input
-              id="sale-price"
-              type="number"
-              min="0"
-              step="1"
-              inputMode="numeric"
-              value={price}
-              onChange={(event) => onPriceChange(event.target.value)}
-              className="min-h-14 w-full rounded-2xl border border-line-strong bg-surface px-4 text-xl font-bold outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              id="item-search"
+              type="search"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder={t('sale.search')}
+              className="mb-2 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
-            <div className="flex gap-2">
-              {[50, 100, 200].map((amount) => (
+            {filteredItems.length > 0 ? (
+              <select
+                aria-label={t('sale.choose')}
+                value={selectedItemId ?? ''}
+                onChange={(event) => onItemChange(Number(event.target.value))}
+                className="min-h-14 w-full rounded-2xl border-2 border-brand-500 bg-brand-100 px-4 py-3 font-semibold outline-none focus:ring-2 focus:ring-brand-500/20"
+              >
+                <option value="" disabled>
+                  {t('sale.choose')}
+                </option>
+                {filteredItems.map((item) => {
+                  const isUnavailable =
+                    item.quantityRemaining === 0 && item.id !== selectedItemId
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.id}
+                      disabled={isUnavailable}
+                    >
+                      {item.code
+                        ? item.name && item.name !== item.code
+                          ? `${item.code} · ${item.name}`
+                          : item.code
+                        : item.name}{' '}
+                      · {item.supplierSection ?? item.category} —{' '}
+                      {isUnavailable
+                        ? t('sale.soldOut')
+                        : t('sale.piecesLeft', {
+                            count: item.quantityRemaining,
+                          })}
+                    </option>
+                  )
+                })}
+              </select>
+            ) : (
+              <p className="rounded-xl bg-surface p-4 text-sm text-muted">
+                {items.length === 0 ? t('sale.noStock') : t('sale.noMatch')}
+              </p>
+            )}
+          </div>
+
+          {/* Chosen item: prices and stock. The dropdown no longer repeats these. */}
+          {selectedItem && (
+            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-surface p-4 ring-1 ring-line">
+              <div>
+                <p className="text-xs text-muted">{t('sale.bpShort')}</p>
+                <p className="mt-0.5 font-semibold">
+                  {formatKes(selectedItem.buyingPrice)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">{t('sale.spShort')}</p>
+                <p className="mt-0.5 font-semibold">
+                  {formatKes(selectedItem.sellingPrice)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">{t('sale.leftShort')}</p>
+                <p className="mt-0.5 font-semibold">
+                  {selectedItem.quantityRemaining}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Quantity and price sit side by side so the row uses its width. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <span
+                id="sale-quantity-label"
+                className="mb-2 block text-sm font-medium text-muted"
+              >
+                {t('sale.howMany')}
+              </span>
+              <div
+                role="group"
+                aria-labelledby="sale-quantity-label"
+                className="flex items-center rounded-2xl bg-surface p-1 ring-1 ring-line"
+              >
                 <button
-                  key={amount}
                   type="button"
-                  onClick={() => onApplyDiscount(amount)}
-                  className="min-h-12 flex-1 rounded-xl border border-line-strong bg-surface font-semibold"
+                  aria-label={t('sale.decrease')}
+                  disabled={!Number.isFinite(saleQuantity) || saleQuantity <= 1}
+                  onClick={() =>
+                    onQuantityChange(String(Math.max(1, saleQuantity - 1)))
+                  }
+                  className="size-12 shrink-0 rounded-xl text-2xl font-medium text-ink disabled:opacity-30"
                 >
-                  −{formatKes(amount)}
+                  −
+                </button>
+                <input
+                  id="sale-quantity"
+                  aria-label={t('sale.quantity')}
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  value={quantity}
+                  onChange={(event) => onQuantityChange(event.target.value)}
+                  className="min-w-0 flex-1 border-0 bg-transparent text-center text-2xl font-bold outline-none"
+                  style={{ width: 0 }}
+                />
+                <button
+                  type="button"
+                  aria-label={t('sale.increase')}
+                  disabled={
+                    isSaving ||
+                    !selectedItem ||
+                    !Number.isFinite(saleQuantity) ||
+                    saleQuantity >= availableQuantity
+                  }
+                  onClick={() => onQuantityChange(String(saleQuantity + 1))}
+                  className="size-12 shrink-0 rounded-xl text-2xl font-medium text-ink disabled:opacity-30"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="sale-price"
+                className="mb-2 block text-sm font-medium text-muted"
+              >
+                {t('sale.priceEach')}
+              </label>
+              {isChangingPrice ? (
+                <input
+                  id="sale-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  value={price}
+                  onChange={(event) => onPriceChange(event.target.value)}
+                  className="min-h-14 w-full rounded-2xl border border-line-strong bg-surface px-4 text-xl font-bold outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+                />
+              ) : (
+                <div className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-surface px-4 ring-1 ring-line">
+                  <span className="whitespace-nowrap text-xl font-bold">
+                    {formatKes(Number(price) || 0)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onChangePrice}
+                    className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-brand-500"
+                  >
+                    {t('sale.changePrice')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isChangingPrice && (
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                {[50, 100, 200].map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => onApplyDiscount(amount)}
+                    className="min-h-12 flex-1 rounded-xl border border-line-strong bg-surface font-semibold"
+                  >
+                    −{formatKes(amount)}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={onUseListedPrice}
+                  className="min-h-12 flex-1 rounded-xl font-semibold text-brand-500"
+                >
+                  {t('sale.useSp')}
+                </button>
+              </div>
+              {selectedItem && Number(price) < selectedItem.buyingPrice && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-danger-surface p-3 text-sm font-semibold text-danger-text"
+                >
+                  {t('sale.warningBelowBp', {
+                    price: formatKes(selectedItem.buyingPrice),
+                  })}
+                </p>
+              )}
+            </div>
+          )}
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-muted">
+              {t('sale.paidBy')}
+            </legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(['cash', 'mpesa', 'credit'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={paymentMethod === value}
+                  onClick={() => onPaymentChange(value)}
+                  className={`min-h-12 rounded-2xl border px-2 font-semibold ${
+                    paymentMethod === value
+                      ? 'border-brand-500 bg-brand-500 text-white'
+                      : 'border-line-strong bg-surface text-ink'
+                  }`}
+                >
+                  {t(`sale.payment.${value}`)}
                 </button>
               ))}
             </div>
-          </div>
-        )}
-        {selectedItem && Number(price) < selectedItem.buyingPrice && (
-          <p
-            role="alert"
-            className="mt-2 rounded-xl bg-danger-surface p-3 text-sm font-semibold text-danger-text"
-          >
-            {t('sale.warningBelowBp', {
-              price: formatKes(selectedItem.buyingPrice),
-            })}
-          </p>
-        )}
-      </div>
+          </fieldset>
 
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium text-muted">
-          {t('sale.paidBy')}
-        </legend>
-        <div className="grid grid-cols-3 gap-2">
-          {(['cash', 'mpesa', 'credit'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={paymentMethod === value}
-              onClick={() => onPaymentChange(value)}
-              className={`min-h-12 rounded-2xl border px-2 font-semibold ${
-                paymentMethod === value
-                  ? 'border-brand-500 bg-brand-500 text-white'
-                  : 'border-line-strong bg-surface text-ink'
-              }`}
+          {paymentMethod === 'credit' && (
+            <div>
+              <label
+                htmlFor="customer-name"
+                className="mb-2 block text-sm font-medium text-muted"
+              >
+                {t('sale.customerLabel')}
+              </label>
+              <input
+                id="customer-name"
+                type="text"
+                required
+                value={customerName}
+                onChange={(event) => onCustomerNameChange(event.target.value)}
+                placeholder={t('sale.customer')}
+                className="min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              />
+            </div>
+          )}
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl bg-danger-surface p-3 text-sm font-medium text-danger-text"
             >
-              {t(`sale.payment.${value}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+              {error}
+            </p>
+          )}
 
-      {paymentMethod === 'credit' && (
-        <div>
-          <label
-            htmlFor="customer-name"
-            className="mb-2 block text-sm font-medium text-muted"
+          {/* On desktop the price shown in the form is repeated here, next to the
+          total, so the summary column stands on its own. */}
+        </div>
+
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-6">
+          <div className="space-y-2 rounded-2xl bg-surface p-4 ring-1 ring-line">
+            <p className="text-sm font-medium text-muted">
+              {t('sale.summaryTitle')}
+            </p>
+            {selectedItem ? (
+              <p className="font-semibold">
+                {selectedItem.code
+                  ? selectedItem.name && selectedItem.name !== selectedItem.code
+                    ? `${selectedItem.code} · ${selectedItem.name}`
+                    : selectedItem.code
+                  : selectedItem.name}
+              </p>
+            ) : (
+              <p className="text-sm text-muted">{t('sale.choose')}</p>
+            )}
+            <div className="flex justify-between text-sm">
+              <span className="text-muted">{t('sale.summaryQty')}</span>
+              <span className="font-semibold">
+                {Number.isFinite(saleQuantity) && saleQuantity > 0
+                  ? saleQuantity
+                  : '—'}
+                {' × '}
+                {formatKes(Number(price) || 0)}
+              </span>
+            </div>
+          </div>
+
+          {/* The amount, placed before the confirm button on every screen size. */}
+          <div className="flex min-h-16 items-center justify-between rounded-2xl bg-brand-800 px-4 text-white">
+            <span className="text-sm text-white/80">{t('sale.total')}</span>
+            <span className="font-display text-2xl font-bold">
+              {formatKes(total)}
+            </span>
+          </div>
+
+          <button
+            type="submit"
+            disabled={
+              isSaving ||
+              !selectedItem ||
+              !quantity ||
+              !price ||
+              (paymentMethod === 'credit' && !customerName.trim())
+            }
+            className="min-h-14 w-full rounded-2xl bg-brand-500 px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {t('sale.customerLabel')}
-          </label>
-          <input
-            id="customer-name"
-            type="text"
-            required
-            value={customerName}
-            onChange={(event) => onCustomerNameChange(event.target.value)}
-            placeholder={t('sale.customer')}
-            className="min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
-      )}
-
-      <div className="flex min-h-16 items-center justify-between rounded-2xl bg-surface px-4">
-        <span className="text-sm text-muted">{t('sale.total')}</span>
-        <span className="text-2xl font-bold">{formatKes(total)}</span>
+            {isSaving
+              ? t('sale.saving')
+              : isEditing
+                ? t('sale.changes')
+                : t('sale.save')}
+          </button>
+        </aside>
       </div>
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-danger-surface p-3 text-sm font-medium text-danger-text"
-        >
-          {error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={
-          isSaving ||
-          !selectedItem ||
-          !quantity ||
-          !price ||
-          (paymentMethod === 'credit' && !customerName.trim())
-        }
-        className="min-h-14 w-full rounded-2xl bg-brand-500 px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isSaving
-          ? t('sale.saving')
-          : isEditing
-            ? t('sale.changes')
-            : t('sale.save')}
-      </button>
     </form>
   )
 }

@@ -474,8 +474,21 @@ export function MoneyPage() {
           value={summary.creditSales}
           muted
         />
-        <SummaryLine label={t('money.cogs')} value={summary.costOfGoodsSold} />
-        <SummaryLine label={t('money.expenses')} value={summary.expenses} />
+        {/* Cost and expense detail is noise on a week with no trade; the two
+            totals below still tell the trader where they stand. */}
+        {summary.totalSales > 0 || summary.expenses > 0 ? (
+          <>
+            <SummaryLine
+              label={t('money.cogs')}
+              value={summary.costOfGoodsSold}
+            />
+            <SummaryLine label={t('money.expenses')} value={summary.expenses} />
+          </>
+        ) : (
+          <p className="rounded-xl bg-surface-muted p-3 text-sm text-muted">
+            {t('money.noTrade')}
+          </p>
+        )}
         <SummaryLine label={t('money.profit')} value={summary.profit} strong />
         <SummaryLine label={t('money.withdrawn')} value={summary.withdrawals} />
         <SummaryLine
