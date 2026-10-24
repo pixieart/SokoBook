@@ -313,19 +313,22 @@ export function StockPage() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(summary.percentSold)}
-                      className={`mt-2 block h-3 overflow-hidden rounded-full ${
-                        summary.percentSold > 0
-                          ? 'bg-line-track'
-                          : 'bg-line-soft'
-                      }`}
+                      {...(summary.percentSold > 0
+                        ? {}
+                        : { 'aria-hidden': true })}
+                      className="mt-2 flex h-3 items-center"
                     >
-                      {summary.percentSold > 0 && (
-                        <span
-                          className="block h-full rounded-full bg-brand-500"
-                          style={{
-                            width: `${Math.min(100, summary.percentSold)}%`,
-                          }}
-                        />
+                      {summary.percentSold > 0 ? (
+                        <span className="block h-full w-full overflow-hidden rounded-full bg-line-track">
+                          <span
+                            className="block h-full rounded-full bg-brand-500"
+                            style={{
+                              width: `${Math.min(100, summary.percentSold)}%`,
+                            }}
+                          />
+                        </span>
+                      ) : (
+                        <span className="h-px w-full bg-line-soft" />
                       )}
                     </span>
                     <span className="mt-2 flex min-h-12 items-center justify-between border-t border-line-soft pt-2 font-semibold text-brand-500">

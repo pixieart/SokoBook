@@ -157,7 +157,11 @@ export function IncomingDeliveryUpload({
   const [sheets, setSheets] = useState<WorkbookSheet[]>([])
   const [selectedSheet, setSelectedSheet] = useState(0)
   const [mapping, setMapping] = useState<PackingListColumnMapping>({})
-  const [quantityUnit, setQuantityUnit] = useState<DeliveryQuantityUnit>('bale')
+  // Piece is the safe default: a supplier sheet's QTY column almost always
+  // counts pieces, and defaulting to bales multiplies stock by the bale
+  // size without the trader noticing.
+  const [quantityUnit, setQuantityUnit] =
+    useState<DeliveryQuantityUnit>('piece')
   const [reference, setReference] = useState('')
   const [deliveryDate, setDeliveryDate] = useState(todayInputValue)
   const [extraCostsText, setExtraCostsText] = useState('0')
@@ -564,6 +568,19 @@ export function IncomingDeliveryUpload({
               <option value="bundle">{t('incoming.bundles')}</option>
             </select>
           </label>
+          {/*
+            Bales divide every price by the bale size later, so importing
+            piece counts as bales multiplies stock. Say so where the choice is
+            made, not only at the receive step.
+          */}
+          {quantityUnit === 'bale' && rows.length > 0 && (
+            <p
+              role="status"
+              className="rounded-xl bg-warning-surface p-3 text-sm text-warning-text"
+            >
+              {t('incoming.baleWarning', { count: rows.length })}
+            </p>
+          )}
           <p className="text-sm text-muted">{t('incoming.currency')}</p>
 
           {detected && (

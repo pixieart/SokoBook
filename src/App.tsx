@@ -91,7 +91,7 @@ function ApplicationShell() {
             indicator inset, with room to spare. Written as an explicit sum so
             raising the nav height cannot silently clip page content.
           */}
-          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
+          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10 xl:max-w-6xl">
             {/*
               Status messages sit in normal flow at the top of the page.
               A fixed banner always covers whatever happens to be at that

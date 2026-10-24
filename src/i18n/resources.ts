@@ -594,6 +594,8 @@ const en = {
     reference: 'Supplier reference',
     date: 'Delivery date',
     quantityUnit: 'Quantity is counted as',
+    baleWarning:
+      'You chose bales. Every price in this file will be treated as the price of one bale, and Soko Book asks for the pieces in each bale before it adds stock. If the QTY column lists pieces, choose pieces instead.',
     balesPieces: 'Bales (enter pieces per bale when receiving)',
     pieces: 'Pieces',
     bundles: 'Bundles',
@@ -1360,6 +1362,8 @@ const sw = {
     reference: 'Namba ya msambazaji',
     date: 'Tarehe ya kupokea',
     quantityUnit: 'Idadi inahesabiwa kwa',
+    baleWarning:
+      'Umechagua bale. Kila bei kwenye faili hii itachukuliwa kama bei ya bale moja, na Soko Book itaomba idadi ya vipande kwenye kila bale kabla ya kuongeza bidhaa. Kama safu ya QTY inaorodhesha vipande, chagua vipande badala yake.',
     balesPieces: 'Mabale (weka vipande kwa kila bale wakati wa kupokea)',
     pieces: 'Vipande',
     bundles: 'Mafungu',
