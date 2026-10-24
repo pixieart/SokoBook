@@ -142,7 +142,9 @@ export function HomePage() {
           <StatTile
             label={t('home.lowStock')}
             value={String(lowStock.length)}
-            detail={lowStock.length ? t('home.lowStockHelp') : t('home.allGood')}
+            detail={
+              lowStock.length ? t('home.lowStockHelp') : t('home.allGood')
+            }
             tone={lowStock.length ? 'warning' : 'normal'}
           />
           <StatTile

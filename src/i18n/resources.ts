@@ -811,7 +811,8 @@ const sw = {
     pinSavedHash:
       'PIN yako imehifadhiwa kama alama salama, si kama namba ulizoandika.',
     pinLabel: 'PIN (namba 4 hadi 6)',
-    pinNeedsBoth: 'Weka PIN ya namba 4 hadi 6 kwenye visanduku vyote viwili ili kuendelea.',
+    pinNeedsBoth:
+      'Weka PIN ya namba 4 hadi 6 kwenye visanduku vyote viwili ili kuendelea.',
     pinConfirmLabel: 'Weka PIN tena',
     pinSet: 'Weka au badilisha PIN',
     pinRemove: 'Ondoa kufunga kwa PIN',
