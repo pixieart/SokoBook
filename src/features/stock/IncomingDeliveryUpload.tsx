@@ -146,6 +146,19 @@ function suggestedMatch(
   )
 }
 
+// The QTY header names the unit the numbers are counted in, so a trader
+// scanning a long delivery can confirm it without checking the selector.
+function quantityUnitLabelKey(unit: DeliveryQuantityUnit) {
+  switch (unit) {
+    case 'bale':
+      return 'batch.bales'
+    case 'bundle':
+      return 'batch.bundles'
+    default:
+      return 'batch.pieces'
+  }
+}
+
 export function IncomingDeliveryUpload({
   existingItems,
   onSaved,
@@ -488,12 +501,24 @@ export function IncomingDeliveryUpload({
         />
       </label>
 
-      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-brand-500 bg-surface px-4 text-center font-semibold text-brand-500">
+      {/* The file input is disabled until a supplier is named, because the
+          supplier keys the saved column choices and duplicate detection. The
+          label must show that: styled as active it looks tappable but does
+          nothing, which reads as a broken button. */}
+      <label
+        className={`flex min-h-12 items-center justify-center rounded-xl px-4 text-center font-semibold ${
+          supplier.trim()
+            ? 'cursor-pointer border border-brand-500 bg-surface text-brand-500'
+            : 'border border-dashed border-line-strong bg-surface-muted text-muted'
+        }`}
+      >
         {isReading
           ? t('incoming.reading')
           : file
             ? t('incoming.chooseAnother', { filename: file.name })
-            : t('incoming.chooseFile')}
+            : supplier.trim()
+              ? t('incoming.chooseFile')
+              : t('incoming.chooseFileAfterSupplier')}
         <input
           type="file"
           accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
@@ -506,7 +531,12 @@ export function IncomingDeliveryUpload({
         />
       </label>
       {!supplier.trim() && (
-        <p className="text-sm text-muted">{t('incoming.supplierFirst')}</p>
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <span aria-hidden="true" className="mt-0.5 font-bold text-brand-500">
+            1
+          </span>
+          <span>{t('incoming.supplierFirst')}</span>
+        </p>
       )}
 
       {file && sheets.length > 0 && (
@@ -584,39 +614,43 @@ export function IncomingDeliveryUpload({
           <p className="text-sm text-muted">{t('incoming.currency')}</p>
 
           {detected && (
-            <fieldset className="space-y-2 rounded-xl border border-line p-3">
+            <fieldset className="rounded-xl border border-line p-3">
               <legend className="px-1 font-semibold">
                 {t('incoming.checkColumns')}
               </legend>
-              {mappingFields.map(({ key }) => (
-                <label
-                  key={key}
-                  className="flex min-h-12 items-center justify-between gap-2 text-sm"
-                >
-                  <span>{t(`incoming.column.${key}`)}</span>
-                  <select
-                    aria-label={t('incoming.columnAria', {
-                      column: t(`incoming.column.${key}`),
-                    })}
-                    value={mapping[key] ?? ''}
-                    onChange={(event) =>
-                      setMapping((current) => ({
-                        ...current,
-                        [key]: event.target.value || undefined,
-                      }))
-                    }
-                    className="min-h-12 max-w-[55%] rounded-lg border border-line-strong bg-surface-muted px-2"
-                  >
-                    <option value="">{t('packing.notInFile')}</option>
-                    {headers.map((header, index) => (
-                      <option key={`${index}-${header}`} value={header}>
-                        {header ||
-                          t('packing.columnNumber', { number: index + 1 })}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+              {/* Two-up on wide screens with the label directly above its
+                  select. justify-between stranded the pair at opposite ends
+                  of a 1000px card, where they no longer read as one field. */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {mappingFields.map(({ key }) => (
+                  <label key={key} className="block text-sm">
+                    <span className="mb-1 block font-medium text-muted">
+                      {t(`incoming.column.${key}`)}
+                    </span>
+                    <select
+                      aria-label={t('incoming.columnAria', {
+                        column: t(`incoming.column.${key}`),
+                      })}
+                      value={mapping[key] ?? ''}
+                      onChange={(event) =>
+                        setMapping((current) => ({
+                          ...current,
+                          [key]: event.target.value || undefined,
+                        }))
+                      }
+                      className="min-h-12 w-full rounded-lg border border-line-strong bg-surface-muted px-2"
+                    >
+                      <option value="">{t('packing.notInFile')}</option>
+                      {headers.map((header, index) => (
+                        <option key={`${index}-${header}`} value={header}>
+                          {header ||
+                            t('packing.columnNumber', { number: index + 1 })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
             </fieldset>
           )}
 
@@ -670,17 +704,69 @@ export function IncomingDeliveryUpload({
 
               <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-                  <thead className="bg-brand-100">
+                  {/* Sticky so BP and SP stay labelled once a long delivery
+                      scrolls past the first screen. */}
+                  <thead className="sticky top-0 z-10 bg-brand-100 shadow-[0_1px_0_0_var(--color-line)]">
                     <tr>
-                      <th className="p-2">{t('incoming.include')}</th>
-                      <th className="p-2">{t('incoming.codeSection')}</th>
-                      <th className="p-2">{t('incoming.name')}</th>
-                      <th className="p-2">{t('incoming.category')}</th>
-                      <th className="p-2">{t('incoming.qty')}</th>
-                      <th className="p-2">{t('incoming.bp')}</th>
-                      <th className="p-2">{t('incoming.sp')}</th>
-                      <th className="p-2">{t('incoming.matchItem')}</th>
-                      <th className="p-2">{t('incoming.priceCheck')}</th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.include')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.codeSection')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.name')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.category')}
+                      </th>
+                      {/* The unit is a separate, quieter line so "Qty" still
+                          reads on one line and the column stays narrow. */}
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        <span className="block">{t('incoming.qty')}</span>
+                        <span className="block font-medium normal-case tracking-normal text-muted">
+                          ({t(quantityUnitLabelKey(quantityUnit))})
+                        </span>
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.bp')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.sp')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.matchItem')}
+                      </th>
+                      <th
+                        scope="col"
+                        className="p-2 text-xs font-semibold uppercase tracking-wide"
+                      >
+                        {t('incoming.priceCheck')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -751,9 +837,17 @@ export function IncomingDeliveryUpload({
                             />
                           </td>
                           <td className="p-2">
-                            {row.code || '—'}
-                            <br />
-                            <span className="text-xs">{row.section}</span>
+                            <span className="font-semibold">
+                              {row.code || '—'}
+                            </span>
+                            {/* The parser falls back to "Uncategorised";
+                                repeating it on every row is noise, so only a
+                                real section is shown. */}
+                            {row.section && row.section !== 'Uncategorised' && (
+                              <span className="block text-xs text-muted">
+                                {row.section}
+                              </span>
+                            )}
                           </td>
                           <td className="p-2">
                             <input
@@ -776,7 +870,7 @@ export function IncomingDeliveryUpload({
                                   name: event.target.value,
                                 })
                               }
-                              className="min-h-12 w-40 rounded-lg border border-line-strong bg-surface px-2"
+                              className="min-h-12 w-full min-w-40 rounded-lg border border-line-strong bg-surface px-2"
                             />
                           </td>
                           <td className="p-2">
@@ -793,9 +887,18 @@ export function IncomingDeliveryUpload({
                               className="min-h-12 w-36 rounded-lg border border-line-strong bg-surface px-2"
                             />
                           </td>
-                          <td className="p-2">{row.listedQuantity}</td>
-                          <td className="p-2">{formatKes(row.buyingPrice)}</td>
+                          <td className="whitespace-nowrap p-2 tabular-nums">
+                            {row.listedQuantity}
+                          </td>
+                          {/* BP and SP are both money: format BP the same way
+                              and give SP the same visible currency so the two
+                              columns cannot be confused. */}
+                          <td className="whitespace-nowrap p-2 tabular-nums">
+                            {formatKes(row.buyingPrice)}
+                          </td>
                           <td className="p-2">
+                            {/* The header already says SP (KES), so the cell
+                                carries only the figure, matching BP. */}
                             <input
                               aria-label={t('incoming.spRow', {
                                 row: row.sourceRow,
@@ -811,7 +914,7 @@ export function IncomingDeliveryUpload({
                                   sellingPrice: event.target.value,
                                 })
                               }
-                              className="min-h-12 w-28 rounded-lg border border-line-strong bg-surface px-2"
+                              className="min-h-12 w-28 rounded-lg border border-line-strong bg-surface px-2 tabular-nums"
                             />
                           </td>
                           <td className="p-2">
