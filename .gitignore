@@ -29,7 +29,7 @@ dist-ssr
 # Supplier packing lists and other real business data
 *.xlsx
 
-# Temporary browser-automation checks and captures
-qa-*.mjs
+# Browser-automation captures. The reusable checks live in qa/ and are
+# tracked; only their screenshots are ignored.
 .qa-*.png
 *.log
