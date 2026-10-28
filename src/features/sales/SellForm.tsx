@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import type { Batch, BatchItem, PaymentMethod } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
 
@@ -80,7 +81,10 @@ export function SellForm({
   if (items.length === 0 && !isEditing) {
     return (
       <section className="space-y-5">
-        <h1 className="text-2xl font-bold">{t('sale.record')}</h1>
+        <div>
+          <BackLink to="/" />
+          <h1 className="text-2xl font-bold">{t('sale.record')}</h1>
+        </div>
         <div className="rounded-2xl bg-surface p-5 ring-1 ring-line">
           <p className="font-semibold">{t('sale.noStockTitle')}</p>
           <p className="mt-1 text-sm text-muted">{t('sale.noStockSell')}</p>
@@ -97,6 +101,7 @@ export function SellForm({
 
   return (
     <form className="space-y-5" onSubmit={onSubmit}>
+      <BackLink to="/" />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">
           {isEditing ? t('sale.edit') : t('sale.record')}

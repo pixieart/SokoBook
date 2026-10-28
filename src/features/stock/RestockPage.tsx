@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { repositories } from '../../db'
 import type { BatchItem, RestockOrder, Sale } from '../../db'
 import { getFastAndSlowMovers, getRestockSuggestions } from './restock'
@@ -75,12 +76,7 @@ export function RestockPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('restock.back')}
-        </Link>
+        <BackLink to="/stock" label={t('restock.back')} />
         <h1 className="text-2xl font-bold">{t('restock.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('restock.explainer')}</p>
       </div>

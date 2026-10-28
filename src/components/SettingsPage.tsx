@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BackLink } from './BackLink'
 import { useAppPreferences } from './appPreferencesContext'
 import { PinSettings } from './PinSettings'
 import { StorageStatus } from './StorageStatus'
@@ -25,7 +26,10 @@ export function SettingsPage() {
 
   return (
     <section className="space-y-5">
-      <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+      <div>
+        <BackLink to="/" />
+        <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+      </div>
       {error && (
         <p
           role="alert"

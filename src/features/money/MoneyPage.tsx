@@ -12,6 +12,7 @@ import type {
 } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
 import { useAppPreferences } from '../../components/appPreferencesContext'
+import { BackLink } from '../../components/BackLink'
 import { calculateWeeklySummary, getWeekToDateRange } from './weeklySummary'
 import { DailySalesChart } from './DailySalesChart'
 
@@ -401,16 +402,11 @@ export function MoneyPage() {
   return (
     <section className="space-y-5">
       <div>
+        <BackLink to="/" />
         <h1 className="text-2xl font-bold">{t('money.title')}</h1>
         <p className="mt-1 text-sm text-muted">
           {t('money.week', { range: weekLabel })}
         </p>
-        <Link
-          to="/money/monthly"
-          className="mt-2 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('money.monthly')}
-        </Link>
       </div>
 
       {loadError && (
@@ -422,6 +418,11 @@ export function MoneyPage() {
         </p>
       )}
 
+      {/*
+        Money has two daily actions and two destinations. Keeping all four the
+        same size in one grid stops "Monthly evaluation" from reading as a
+        footnote to the week's figures.
+      */}
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
@@ -437,6 +438,18 @@ export function MoneyPage() {
         >
           {t('money.withdrawal')}
         </button>
+        <Link
+          to="/money/monthly"
+          className="flex min-h-14 items-center justify-center rounded-2xl bg-surface px-3 text-center font-bold text-brand-500 ring-1 ring-line transition-colors hover:bg-brand-50"
+        >
+          {t('money.monthly')}
+        </Link>
+        <Link
+          to="/money/debts"
+          className="flex min-h-14 items-center justify-center rounded-2xl bg-surface px-3 text-center font-bold text-brand-500 ring-1 ring-line transition-colors hover:bg-brand-50"
+        >
+          {t('money.debts')}
+        </Link>
       </div>
 
       {editor && (

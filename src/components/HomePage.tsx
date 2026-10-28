@@ -82,14 +82,20 @@ export function HomePage() {
         )}
       </div>
 
-      {/* With no data the hero CTA and the Get started card already carry the
-          next steps, so this row would repeat them. */}
-      {hasNoData ? null : (
+      {/*
+        "Record a sale" deliberately lives in one place: the hero when the day
+        has no sales yet, and this row once it does. Two buttons for the same
+        action one above the other just make the trader choose between identical
+        next steps. With no data at all, the Get started card carries the next
+        steps instead.
+      */}
+      {hasNoData || today.salesCount === 0 ? null : (
         <div className="grid grid-cols-2 gap-3">
           <Link
             to="/sales"
-            className="flex min-h-14 items-center justify-center rounded-2xl bg-accent-lime px-4 py-3 text-center font-bold text-on-accent transition-colors hover:bg-accent-lime-700"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent-lime px-4 py-3 text-center font-bold text-on-accent transition-colors hover:bg-accent-lime-700"
           >
+            <PlusIcon className="size-5 shrink-0" />
             {t('home.recordSale')}
           </Link>
           <Link

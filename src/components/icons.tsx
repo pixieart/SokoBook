@@ -69,6 +69,15 @@ export function MoreIcon(props: IconProps) {
   )
 }
 
+/* Points back to the left; used by the shared page back link. */
+export function ArrowLeftIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <svg {...base} strokeWidth={2.4} {...props}>

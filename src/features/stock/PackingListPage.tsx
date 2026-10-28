@@ -1,9 +1,10 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BackLink } from '../../components/BackLink'
 import type { PackingListFile as PackingListFileRecord } from '../../db'
 import { PackingListFiles } from './PackingListFiles'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   batchProfit,
   listPackingListPhotos,
@@ -303,12 +304,7 @@ export function PackingListPage() {
         >
           {loadError ?? t('packing.notFound')}
         </p>
-        <Link
-          to="/stock"
-          className="inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('packing.backStock')}
-        </Link>
+        <BackLink to="/stock" label={t('packing.backStock')} />
       </section>
     )
   }
@@ -322,12 +318,7 @@ export function PackingListPage() {
   return (
     <section className="space-y-7">
       <div>
-        <Link
-          to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('packing.backStock')}
-        </Link>
+        <BackLink to="/stock" label={t('packing.backStock')} />
         <h1 className="text-2xl font-bold">{data.batch.name}</h1>
         <p className="mt-1 text-sm text-muted">{t('packing.title')}</p>
       </div>

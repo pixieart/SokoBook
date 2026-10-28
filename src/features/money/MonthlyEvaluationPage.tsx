@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { repositories } from '../../db'
 import type { BatchItem, Expense, OwnerWithdrawal, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -172,12 +173,7 @@ export function MonthlyEvaluationPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/money"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('monthly.back')}
-        </Link>
+        <BackLink to="/money" label={t('monthly.back')} />
         <h1 className="text-2xl font-bold">{t('monthly.title')}</h1>
         <label className="mt-3 block text-sm font-semibold text-muted">
           {t('monthly.choose')}

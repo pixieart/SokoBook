@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { marginPercent, profitPerPiece, repositories } from '../../db'
 import type { Batch, BatchItem, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -110,12 +111,7 @@ export function GeneralStockPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('stock.generalBack')}
-        </Link>
+        <BackLink to="/stock" label={t('stock.generalBack')} />
         <h1 className="text-2xl font-bold">{t('stock.general')}</h1>
         <p className="mt-1 text-sm text-muted">{t('stock.generalHelp')}</p>
       </div>

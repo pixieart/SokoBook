@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import {
   repositories,
   type BatchItem,
@@ -334,12 +335,7 @@ function IncomingDeliveryDetail() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/receiving"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('incoming.back')}
-        </Link>
+        <BackLink to="/receiving" label={t('incoming.back')} />
         <h1 className="text-2xl font-bold">{delivery.reference}</h1>
         <p className="mt-1 text-sm text-muted">
           {delivery.supplier} · {formatDate(delivery.date, i18n.language)}

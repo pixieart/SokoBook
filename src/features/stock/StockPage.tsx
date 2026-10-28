@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { repositories } from '../../db'
 import type { Batch, BatchItem, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -159,20 +160,28 @@ export function StockPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{t('stock.title')}</h1>
-          <p className="mt-1 text-muted">{t('stock.description')}</p>
+      {/*
+        Phone: the title keeps the full width and "Add batch" is a full-width
+        button under it. Side by side, the button squeezed the description into
+        a narrow column. Tablet and up there is room to sit them in a row.
+      */}
+      <div>
+        <BackLink to="/" />
+        <div className="sm:flex sm:items-start sm:justify-between sm:gap-3">
+          <div>
+            <h1 className="text-2xl font-bold">{t('stock.title')}</h1>
+            <p className="mt-1 text-muted">{t('stock.description')}</p>
+          </div>
+          {!isFormOpen && (
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="mt-3 min-h-12 w-full shrink-0 rounded-xl bg-brand-500 px-4 font-bold text-white sm:mt-0 sm:w-auto"
+            >
+              {t('stock.addBatch')}
+            </button>
+          )}
         </div>
-        {!isFormOpen && (
-          <button
-            type="button"
-            onClick={() => setIsFormOpen(true)}
-            className="min-h-12 shrink-0 rounded-xl bg-brand-500 px-4 font-bold text-white"
-          >
-            {t('stock.addBatch')}
-          </button>
-        )}
       </div>
 
       {error && (

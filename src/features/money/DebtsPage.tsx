@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { repositories } from '../../db'
 import type { DebtPayment, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -151,12 +151,7 @@ export function DebtsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/money"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('debts.back')}
-        </Link>
+        <BackLink to="/money" label={t('debts.back')} />
         <h1 className="text-2xl font-bold">{t('debts.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('debts.help')}</p>
       </div>

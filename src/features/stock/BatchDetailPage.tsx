@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
+import { BackLink } from '../../components/BackLink'
 import { repositories } from '../../db'
 import type { Batch, BatchItem, Sale } from '../../db'
 import { formatKes } from '../../i18n/formatKes'
@@ -73,12 +74,7 @@ export function BatchDetailPage() {
   return (
     <section className="space-y-5">
       <div>
-        <Link
-          to="/stock"
-          className="mb-3 inline-flex min-h-12 items-center font-semibold text-brand-500"
-        >
-          {t('batch.backStock')}
-        </Link>
+        <BackLink to="/stock" label={t('batch.backStock')} />
         <h1 className="text-2xl font-bold">{data.batch.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {t('batch.bought', {
