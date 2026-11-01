@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackLink } from './BackLink'
 import { useAppPreferences } from './appPreferencesContext'
+import { DataVaultSettings } from './DataVaultSettings'
 import { PinSettings } from './PinSettings'
 import { StorageStatus } from './StorageStatus'
 import { YourDataSection } from './YourDataSection'
@@ -87,6 +88,7 @@ export function SettingsPage() {
         </span>
       </label>
       <PinSettings />
+      <DataVaultSettings />
       <StorageStatus />
       <YourDataSection />
       <a

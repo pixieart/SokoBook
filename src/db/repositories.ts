@@ -1,5 +1,6 @@
 import type { Table } from 'dexie'
 import { db, SokoBookDatabase } from './database'
+import { insert, insertAll, replace, updateRecord } from './protectedDatabase'
 import type {
   Batch,
   BatchChanges,
@@ -173,11 +174,15 @@ async function listRecords<T extends SoftDeletable>(
 }
 
 function createSimpleRepository<T extends SoftDeletable>(
+  database: SokoBookDatabase,
   table: AutoIdTable<T>,
 ) {
   return {
     create(record: NewSoftDeletable<T>): Promise<number> {
-      return table.add({ ...record, isDeleted: false } as InsertRecord<T>)
+      return insert(database, table, {
+        ...record,
+        isDeleted: false,
+      } as InsertRecord<T>)
     },
 
     async update(id: number, changes: Changes<T>): Promise<void> {
@@ -185,7 +190,7 @@ function createSimpleRepository<T extends SoftDeletable>(
       if (existing.isDeleted) {
         throw new Error('Deleted records cannot be edited.')
       }
-      await table.update(id, (record) => {
+      await updateRecord<T>(database, table, id, (record) => {
         Object.assign(record, changes)
       })
     },
@@ -193,7 +198,7 @@ function createSimpleRepository<T extends SoftDeletable>(
     async softDelete(id: number): Promise<void> {
       const existing = requireRecord(await table.get(id), 'Record not found.')
       if (!existing.isDeleted) {
-        await table.update(id, (record) => {
+        await updateRecord<T>(database, table, id, (record) => {
           record.isDeleted = true
         })
       }
@@ -223,8 +228,9 @@ function makeItemRecord(
 }
 
 export function createRepositories(database: SokoBookDatabase) {
-  const expenses = createSimpleRepository<Expense>(database.expenses)
+  const expenses = createSimpleRepository<Expense>(database, database.expenses)
   const withdrawals = createSimpleRepository<OwnerWithdrawal>(
+    database,
     database.ownerWithdrawals,
   )
 
@@ -240,7 +246,7 @@ export function createRepositories(database: SokoBookDatabase) {
         database.batches,
         database.batchItems,
         async () => {
-          const batchId = await database.batches.add({
+          const batchId = await insert(database, database.batches, {
             ...batchInput,
             isDeleted: false,
           })
@@ -255,7 +261,9 @@ export function createRepositories(database: SokoBookDatabase) {
                   sellingPrice: 0,
                 },
               ]
-          await database.batchItems.bulkAdd(
+          await insertAll(
+            database,
+            database.batchItems,
             batchItems.map((item) => makeItemRecord(batchId, item)),
           )
           return batchId
@@ -274,7 +282,7 @@ export function createRepositories(database: SokoBookDatabase) {
       if (batch.isDeleted) {
         throw new Error('Deleted batches cannot be edited.')
       }
-      await database.batches.update(id, changes)
+      await replace(database, database.batches, id, { ...batch, ...changes })
     },
 
     async softDeleteBatch(id: number): Promise<void> {
@@ -290,17 +298,20 @@ export function createRepositories(database: SokoBookDatabase) {
           if (batch.isDeleted) {
             return
           }
-          const activeSales = await database.sales
-            .where('batchId')
-            .equals(id)
-            .filter((sale) => !sale.isDeleted)
-            .count()
+          // Records are encrypted, so indexes cannot be queried: filter the
+          // decrypted table instead.
+          const activeSales = (await database.sales.toArray()).filter(
+            (sale) => sale.batchId === id && !sale.isDeleted,
+          ).length
           if (activeSales > 0) {
             throw new Error(
               'Delete this batch’s sales before deleting the batch.',
             )
           }
-          await database.batches.update(id, { isDeleted: true })
+          await replace(database, database.batches, id, {
+            ...batch,
+            isDeleted: true,
+          })
         },
       )
     },
@@ -333,7 +344,11 @@ export function createRepositories(database: SokoBookDatabase) {
           if (batch.isDeleted) {
             throw new Error('Items cannot be added to a deleted batch.')
           }
-          return database.batchItems.add(makeItemRecord(batchId, input))
+          return insert(
+            database,
+            database.batchItems,
+            makeItemRecord(batchId, input),
+          )
         },
       )
     },
@@ -359,7 +374,7 @@ export function createRepositories(database: SokoBookDatabase) {
             throw new Error('Items cannot be added to a deleted batch.')
           }
           await assertCodesAreNotDuplicated(database, inputs)
-          return database.batchItems.bulkAdd(records, { allKeys: true })
+          return insertAll(database, database.batchItems, records)
         },
       )
     },
@@ -394,7 +409,8 @@ export function createRepositories(database: SokoBookDatabase) {
           })
           // Editing a code must not land on one another item already uses.
           await assertCodesAreNotDuplicated(database, [merged], [id])
-          await database.batchItems.update(id, {
+          await replace(database, database.batchItems, id, {
+            ...item,
             ...changes,
             ...(changes.code !== undefined
               ? { code: changes.code.trim().toLocaleUpperCase() }
@@ -419,17 +435,18 @@ export function createRepositories(database: SokoBookDatabase) {
           if (item.isDeleted) {
             return
           }
-          const activeSales = await database.sales
-            .where('itemId')
-            .equals(id)
-            .filter((sale) => !sale.isDeleted)
-            .count()
+          const activeSales = (await database.sales.toArray()).filter(
+            (sale) => sale.itemId === id && !sale.isDeleted,
+          ).length
           if (activeSales > 0) {
             throw new Error(
               'Delete this item’s sales before deleting the item.',
             )
           }
-          await database.batchItems.update(id, { isDeleted: true })
+          await replace(database, database.batchItems, id, {
+            ...item,
+            isDeleted: true,
+          })
         },
       )
     },
@@ -438,16 +455,17 @@ export function createRepositories(database: SokoBookDatabase) {
       batchId?: number,
       options: ListOptions = {},
     ): Promise<BatchItem[]> {
+      const all = await database.batchItems.toArray()
       const items =
         batchId === undefined
-          ? await database.batchItems.toArray()
-          : await database.batchItems.where('batchId').equals(batchId).toArray()
+          ? all
+          : all.filter((item) => item.batchId === batchId)
       const activeBatchIds = options.includeDeleted
         ? null
         : new Set(
-            await database.batches
+            (await database.batches.toArray())
               .filter((batch) => !batch.isDeleted)
-              .primaryKeys(),
+              .map((batch) => batch.id),
           )
       return items
         .filter(
@@ -470,7 +488,7 @@ export function createRepositories(database: SokoBookDatabase) {
       if (batch.isDeleted) {
         throw new Error('Photos cannot be attached to a deleted batch.')
       }
-      return database.packingListPhotos.add({
+      return insert(database, database.packingListPhotos, {
         batchId,
         filename,
         image,
@@ -479,11 +497,11 @@ export function createRepositories(database: SokoBookDatabase) {
     },
 
     async listPackingListPhotos(batchId: number): Promise<PackingListPhoto[]> {
-      return database.packingListPhotos
-        .where('batchId')
-        .equals(batchId)
-        .reverse()
-        .sortBy('createdAt')
+      return (await database.packingListPhotos.toArray())
+        .filter((photo) => photo.batchId === batchId)
+        .sort(
+          (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
+        )
     },
 
     /**
@@ -506,7 +524,7 @@ export function createRepositories(database: SokoBookDatabase) {
       if (file.size > PACKING_LIST_FILE_SIZE_LIMIT) {
         return null
       }
-      return database.packingListFiles.add({
+      return insert(database, database.packingListFiles, {
         batchId,
         filename: file.name,
         mimeType: file.type || 'application/octet-stream',
@@ -518,11 +536,11 @@ export function createRepositories(database: SokoBookDatabase) {
     },
 
     async listPackingListFiles(batchId: number): Promise<PackingListFile[]> {
-      return database.packingListFiles
-        .where('batchId')
-        .equals(batchId)
-        .reverse()
-        .sortBy('createdAt')
+      return (await database.packingListFiles.toArray())
+        .filter((file) => file.batchId === batchId)
+        .sort(
+          (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
+        )
     },
 
     async deletePackingListFile(id: number): Promise<void> {
@@ -532,7 +550,10 @@ export function createRepositories(database: SokoBookDatabase) {
     async savePackingListMapping(
       mapping: PackingListColumnMapping,
     ): Promise<void> {
-      await database.packingListMappings.put({ id: 1, mapping })
+      await replace(database, database.packingListMappings, 1, {
+        id: 1,
+        mapping,
+      })
     },
 
     async getPackingListMapping(): Promise<PackingListColumnMapping> {
@@ -546,7 +567,7 @@ export function createRepositories(database: SokoBookDatabase) {
       if (!supplierKey) {
         throw new Error('Enter the supplier name before saving preferences.')
       }
-      await database.supplierImportPreferences.put({
+      await insert(database, database.supplierImportPreferences, {
         ...preferences,
         supplierKey,
         id: supplierKey,
@@ -588,25 +609,32 @@ export function createRepositories(database: SokoBookDatabase) {
         database.incomingDeliveries,
         database.incomingDeliveryItems,
         async () => {
-          const existingFile = await database.incomingDeliveries
-            .where('fingerprint')
-            .equals(input.fingerprint)
-            .filter((record) => !record.isDeleted)
-            .first()
+          const existingFile = (
+            await database.incomingDeliveries.toArray()
+          ).find(
+            (record) =>
+              record.fingerprint === input.fingerprint && !record.isDeleted,
+          )
           if (existingFile && !confirmDuplicate) {
             throw new Error(
               'This file was already imported. Confirm if you still want to save it again.',
             )
           }
-          const deliveryId = await database.incomingDeliveries.add({
-            ...delivery,
-            supplierKey: delivery.supplier.trim().toLocaleLowerCase(),
-            reference: delivery.reference.trim(),
-            duplicateImport: Boolean(existingFile && confirmDuplicate),
-            status: 'pending',
-            isDeleted: false,
-          })
-          await database.incomingDeliveryItems.bulkAdd(
+          const deliveryId = await insert(
+            database,
+            database.incomingDeliveries,
+            {
+              ...delivery,
+              supplierKey: delivery.supplier.trim().toLocaleLowerCase(),
+              reference: delivery.reference.trim(),
+              duplicateImport: Boolean(existingFile && confirmDuplicate),
+              status: 'pending',
+              isDeleted: false,
+            },
+          )
+          await insertAll(
+            database,
+            database.incomingDeliveryItems,
             rows.map((row) => ({
               ...row,
               deliveryId,
@@ -638,10 +666,9 @@ export function createRepositories(database: SokoBookDatabase) {
     async listIncomingDeliveryItems(
       deliveryId: number,
     ): Promise<IncomingDeliveryItem[]> {
-      return database.incomingDeliveryItems
-        .where('deliveryId')
-        .equals(deliveryId)
-        .toArray()
+      return (await database.incomingDeliveryItems.toArray()).filter(
+        (item) => item.deliveryId === deliveryId,
+      )
     },
 
     async receiveIncomingDelivery(
@@ -663,15 +690,14 @@ export function createRepositories(database: SokoBookDatabase) {
           if (delivery.isDeleted || delivery.status !== 'pending') {
             throw new Error('This delivery has already been received.')
           }
-          const listedRows = await database.incomingDeliveryItems
-            .where('deliveryId')
-            .equals(id)
-            .toArray()
+          const listedRows = (
+            await database.incomingDeliveryItems.toArray()
+          ).filter((item) => item.deliveryId === id)
           if (listedRows.length !== receivedRows.length) {
             throw new Error('Check every delivery item before receiving.')
           }
           const receivedById = new Map(receivedRows.map((row) => [row.id, row]))
-          const batchId = await database.batches.add({
+          const batchId = await insert(database, database.batches, {
             name: delivery.reference,
             supplier: delivery.supplier,
             buyDate: delivery.date,
@@ -732,7 +758,8 @@ export function createRepositories(database: SokoBookDatabase) {
                 throw new Error('The matched stock item was deleted.')
               }
               if (stockQuantity > 0) {
-                await database.batchItems.update(matchedItemId, {
+                await replace(database, database.batchItems, matchedItemId, {
+                  ...existingItem,
                   quantity: existingItem.quantity + stockQuantity,
                   quantityRemaining:
                     existingItem.quantityRemaining + stockQuantity,
@@ -755,21 +782,23 @@ export function createRepositories(database: SokoBookDatabase) {
                   supplierSection: listedRow.section,
                 })
               }
-              const openOrders = await database.restockOrders
-                .where('itemId')
-                .equals(matchedItemId)
-                .filter((order) => order.status === 'ordered')
-                .toArray()
+              const openOrders = (
+                await database.restockOrders.toArray()
+              ).filter(
+                (order) =>
+                  order.itemId === matchedItemId && order.status === 'ordered',
+              )
               await Promise.all(
                 openOrders.map((order) =>
-                  database.restockOrders.update(order.id, {
+                  replace(database, database.restockOrders, order.id, {
+                    ...order,
                     status: 'received',
                     receivedAt: delivery.date,
                   }),
                 ),
               )
             } else if (stockQuantity > 0) {
-              await database.batchItems.add({
+              await insert(database, database.batchItems, {
                 batchId,
                 ...(listedRow.code
                   ? { code: listedRow.code.trim().toLocaleUpperCase() }
@@ -790,13 +819,19 @@ export function createRepositories(database: SokoBookDatabase) {
                 isDeleted: false,
               })
             }
-            await database.incomingDeliveryItems.update(listedRow.id, {
-              receivedQuantity: received.receivedQuantity,
-              sellingPrice: received.sellingPrice,
-              piecesPerUnit:
-                delivery.quantityUnit === 'bale' ? unitMultiplier : undefined,
-              matchedItemId,
-            })
+            await replace(
+              database,
+              database.incomingDeliveryItems,
+              listedRow.id,
+              {
+                ...listedRow,
+                receivedQuantity: received.receivedQuantity,
+                sellingPrice: received.sellingPrice,
+                piecesPerUnit:
+                  delivery.quantityUnit === 'bale' ? unitMultiplier : undefined,
+                matchedItemId,
+              },
+            )
           }
 
           // Record the cost of what arrived, not the full quantity on the list.
@@ -806,8 +841,17 @@ export function createRepositories(database: SokoBookDatabase) {
               const received = receivedById.get(row.id)
               return sum + (received?.receivedQuantity ?? 0) * row.buyingPrice
             }, 0)
-          await database.batches.update(batchId, { costTotal: receivedCost })
-          await database.incomingDeliveries.update(id, { status: 'received' })
+          await replace(database, database.batches, batchId, {
+            ...requireRecord(
+              await database.batches.get(batchId),
+              'Batch not found.',
+            ),
+            costTotal: receivedCost,
+          })
+          await replace(database, database.incomingDeliveries, id, {
+            ...delivery,
+            status: 'received',
+          })
           return batchId
         },
       )
@@ -838,10 +882,11 @@ export function createRepositories(database: SokoBookDatabase) {
             throw new Error('Sale quantity exceeds stock remaining.')
           }
 
-          await database.batchItems.update(item.id, {
+          await replace(database, database.batchItems, item.id, {
+            ...item,
             quantityRemaining: item.quantityRemaining - input.quantity,
           })
-          return database.sales.add({
+          return insert(database, database.sales, {
             ...input,
             listPrice: item.sellingPrice,
             buyingPriceAtSale: item.buyingPrice,
@@ -872,11 +917,9 @@ export function createRepositories(database: SokoBookDatabase) {
           const updatedSale = { ...sale, ...changes }
           validatePositiveQuantity(updatedSale.quantity)
           validateMoney(updatedSale.unitPrice, 'Unit price')
-          const activePayments = await database.debtPayments
-            .where('saleId')
-            .equals(id)
-            .filter((payment) => !payment.isDeleted)
-            .toArray()
+          const activePayments = (await database.debtPayments.toArray()).filter(
+            (payment) => payment.saleId === id && !payment.isDeleted,
+          )
           const paidAmount = activePayments.reduce(
             (total, payment) => total + payment.amount,
             0,
@@ -921,14 +964,17 @@ export function createRepositories(database: SokoBookDatabase) {
           }
 
           if (newItem.id !== originalItem.id) {
-            await database.batchItems.update(originalItem.id, {
+            await replace(database, database.batchItems, originalItem.id, {
+              ...originalItem,
               quantityRemaining: originalItem.quantityRemaining + sale.quantity,
             })
           }
-          await database.batchItems.update(newItem.id, {
+          await replace(database, database.batchItems, newItem.id, {
+            ...newItem,
             quantityRemaining: availableInNewItem - updatedSale.quantity,
           })
-          await database.sales.update(id, {
+          await replace(database, database.sales, id, {
+            ...sale,
             ...changes,
             listPrice:
               updatedSale.itemId === sale.itemId
@@ -962,11 +1008,9 @@ export function createRepositories(database: SokoBookDatabase) {
           if (sale.isDeleted) {
             return
           }
-          const hasPayments = await database.debtPayments
-            .where('saleId')
-            .equals(id)
-            .filter((payment) => !payment.isDeleted)
-            .count()
+          const hasPayments = (await database.debtPayments.toArray()).filter(
+            (payment) => payment.saleId === id && !payment.isDeleted,
+          ).length
           if (hasPayments > 0) {
             throw new Error(
               'This sale has debt payments. Keep it in your records.',
@@ -976,10 +1020,14 @@ export function createRepositories(database: SokoBookDatabase) {
             await database.batchItems.get(sale.itemId),
             'The sale’s stock item no longer exists.',
           )
-          await database.batchItems.update(item.id, {
+          await replace(database, database.batchItems, item.id, {
+            ...item,
             quantityRemaining: item.quantityRemaining + sale.quantity,
           })
-          await database.sales.update(id, { isDeleted: true })
+          await replace(database, database.sales, id, {
+            ...sale,
+            isDeleted: true,
+          })
         },
       )
     },
@@ -1007,11 +1055,9 @@ export function createRepositories(database: SokoBookDatabase) {
               'Payments can only be recorded for active credit sales.',
             )
           }
-          const payments = await database.debtPayments
-            .where('saleId')
-            .equals(sale.id)
-            .filter((payment) => !payment.isDeleted)
-            .toArray()
+          const payments = (await database.debtPayments.toArray()).filter(
+            (payment) => payment.saleId === sale.id && !payment.isDeleted,
+          )
           const paid = payments.reduce(
             (total, payment) => total + payment.amount,
             0,
@@ -1019,7 +1065,7 @@ export function createRepositories(database: SokoBookDatabase) {
           if (input.amount > sale.total - paid) {
             throw new Error('Payment is more than the amount still owed.')
           }
-          return database.debtPayments.add({
+          return insert(database, database.debtPayments, {
             ...input,
             note: input.note.trim(),
             isDeleted: false,
@@ -1064,11 +1110,9 @@ export function createRepositories(database: SokoBookDatabase) {
             await database.sales.get(payment.saleId),
             'Credit sale not found.',
           )
-          const payments = await database.debtPayments
-            .where('saleId')
-            .equals(sale.id)
-            .filter((record) => !record.isDeleted)
-            .toArray()
+          const payments = (await database.debtPayments.toArray()).filter(
+            (record) => record.saleId === sale.id && !record.isDeleted,
+          )
           const paidExcludingThis = payments
             .filter((record) => record.id !== id)
             .reduce((total, record) => total + record.amount, 0)
@@ -1078,7 +1122,8 @@ export function createRepositories(database: SokoBookDatabase) {
           ) {
             throw new Error('Payment is more than the amount still owed.')
           }
-          await database.debtPayments.update(id, {
+          await replace(database, database.debtPayments, id, {
+            ...payment,
             ...changes,
             ...(changes.note === undefined
               ? {}
@@ -1094,7 +1139,10 @@ export function createRepositories(database: SokoBookDatabase) {
         'Payment not found.',
       )
       if (!payment.isDeleted) {
-        await database.debtPayments.update(id, { isDeleted: true })
+        await replace(database, database.debtPayments, id, {
+          ...payment,
+          isDeleted: true,
+        })
       }
     },
 
@@ -1107,19 +1155,18 @@ export function createRepositories(database: SokoBookDatabase) {
       if (item.isDeleted) {
         throw new Error('Deleted items cannot be ordered.')
       }
-      const pending = await database.restockOrders
-        .where('itemId')
-        .equals(input.itemId)
-        .filter((order) => order.status === 'ordered')
-        .first()
+      const pending = (await database.restockOrders.toArray()).find(
+        (order) => order.itemId === input.itemId && order.status === 'ordered',
+      )
       if (pending) {
-        await database.restockOrders.update(pending.id, {
+        await replace(database, database.restockOrders, pending.id, {
+          ...pending,
           suggestedQuantity: input.suggestedQuantity,
           orderedAt: new Date(),
         })
         return pending.id
       }
-      return database.restockOrders.add({
+      return insert(database, database.restockOrders, {
         ...input,
         status: 'ordered',
         orderedAt: new Date(),

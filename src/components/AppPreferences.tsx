@@ -2,9 +2,20 @@ import { liveQuery } from 'dexie'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { repositories } from '../db'
+import { db, repositories } from '../db'
 import type { Settings } from '../db'
+import {
+  clearVaultKey,
+  createWrappedDataKey,
+  isSealedRecord,
+  loadVaultKey,
+  saveVaultKey,
+  unwrapDataKey,
+} from '../db/dataVault'
+import { sealExistingRows } from '../db/backupSealing'
 import { hashPin, verifyPin } from '../db/pin'
+import { checkRecoveryWords } from '../db/recoveryKey'
+import { unlockVault } from '../db/protectedDatabase'
 import { PreferencesContext } from './appPreferencesContext'
 
 type Language = Settings['language']
@@ -18,8 +29,47 @@ export function AppPreferences({ children }: { children: ReactNode }) {
   const [largerText, setCurrentLargerText] = useState(false)
   const [isUnlocked, setIsUnlocked] = useState(true)
   const [pinError, setPinError] = useState<string | null>(null)
+  const [isVaultReady, setIsVaultReady] = useState(false)
+  const [isVaultEnabled, setIsVaultEnabled] = useState(false)
+  const [dataKey, setDataKey] = useState<CryptoKey | undefined>()
+  const [vaultError, setVaultError] = useState<string | null>(null)
+  const [vaultLoadError, setVaultLoadError] = useState<string | null>(null)
   const previousPin = useRef<string | undefined>(undefined)
   const hasLoadedSettings = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    void loadVaultKey()
+      .then(async (wrapped) => {
+        if (cancelled) return
+        let hasSealedRecords = false
+        if (!wrapped) {
+          for (const table of db.tables) {
+            if (table.name === 'settings') continue
+            const rows = (await table
+              .toCollection()
+              .raw()
+              .limit(1)
+              .toArray()) as unknown[]
+            if (rows.some(isSealedRecord)) {
+              hasSealedRecords = true
+              break
+            }
+          }
+        }
+        if (cancelled) return
+        setIsVaultEnabled(Boolean(wrapped) || hasSealedRecords)
+        setIsVaultReady(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setVaultLoadError(i18n.t('settings.vaultLoadError'))
+        setIsVaultReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [i18n])
 
   useEffect(() => {
     const subscription = liveQuery(() => repositories.listSettings()).subscribe(
@@ -38,18 +88,20 @@ export function AppPreferences({ children }: { children: ReactNode }) {
             previousPin.current = nextSettings?.pin
             hasLoadedSettings.current = true
           }
-          void i18n.changeLanguage(nextLanguage)
+          if (i18n.language !== nextLanguage) {
+            void i18n.changeLanguage(nextLanguage)
+          }
           setIsReady(true)
           setError(null)
         },
         error: () => {
-          setError(t('settings.loadError'))
+          setError(i18n.t('settings.loadError'))
           setIsReady(true)
         },
       },
     )
     return () => subscription.unsubscribe()
-  }, [i18n, t])
+  }, [i18n])
 
   useEffect(() => {
     document.documentElement.lang = language === 'sw' ? 'sw-KE' : 'en-KE'
@@ -121,11 +173,79 @@ export function AppPreferences({ children }: { children: ReactNode }) {
     }
   }
 
-  if (!isReady) {
+  async function enableVault(phrase: string): Promise<void> {
+    const checked = checkRecoveryWords(phrase)
+    if (!checked.ok) throw new Error(t('settings.recoveryInvalid'))
+    const normalizedPhrase = checked.words.join(' ')
+    const { wrapped, dataKey: nextDataKey } =
+      await createWrappedDataKey(normalizedPhrase)
+    await saveVaultKey(wrapped)
+    try {
+      await sealExistingRows(db, nextDataKey)
+      await unlockVault(nextDataKey, db)
+    } catch (cause) {
+      await clearVaultKey()
+      throw cause
+    }
+    setDataKey(nextDataKey)
+    setIsVaultEnabled(true)
+    setVaultError(null)
+  }
+
+  async function unlockRecoveryKey(phrase: string): Promise<boolean> {
+    setVaultError(null)
+    const checked = checkRecoveryWords(phrase)
+    if (!checked.ok) {
+      setVaultError(t('settings.recoveryInvalid'))
+      return false
+    }
+    try {
+      const wrapped = await loadVaultKey()
+      if (!wrapped) {
+        setVaultError(t('settings.recoveryMissing'))
+        return false
+      }
+      const nextDataKey = await unwrapDataKey(checked.words.join(' '), wrapped)
+      if (!nextDataKey) {
+        setVaultError(t('settings.recoveryIncorrect'))
+        return false
+      }
+      await sealExistingRows(db, nextDataKey)
+      await unlockVault(nextDataKey, db)
+      setDataKey(nextDataKey)
+      setIsVaultEnabled(true)
+      return true
+    } catch {
+      setVaultError(t('settings.vaultUnlockError'))
+      return false
+    }
+  }
+
+  if (!isReady || !isVaultReady) {
     return (
       <p className="p-6" role="status">
         {i18n.t('app.loading')}
       </p>
+    )
+  }
+
+  if (vaultLoadError) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-8">
+        <section className="w-full space-y-4 rounded-2xl bg-surface p-6">
+          <h1 className="text-xl font-bold">{t('settings.recoveryTitle')}</h1>
+          <p role="alert" className="text-danger-text">
+            {vaultLoadError}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="min-h-12 w-full rounded-xl bg-brand-500 px-4 font-semibold text-white"
+          >
+            {t('settings.retry')}
+          </button>
+        </section>
+      </main>
     )
   }
 
@@ -136,16 +256,22 @@ export function AppPreferences({ children }: { children: ReactNode }) {
         largerText,
         hasPin: Boolean(settings?.pin),
         isUnlocked,
-        isReady,
+        isVaultEnabled,
+        dataKey,
+        isReady: isReady && isVaultReady,
         error,
         chooseLanguage,
         setLanguage,
         setLargerText,
         setPin,
         unlock,
+        enableVault,
+        unlockRecoveryKey,
       }}
     >
-      {!settings ? (
+      {isVaultEnabled && !dataKey ? (
+        <RecoveryUnlockScreen error={vaultError} onUnlock={unlockRecoveryKey} />
+      ) : !settings ? (
         <FirstLanguageChoice onChoose={chooseLanguage} />
       ) : settings.pin && !isUnlocked ? (
         <PinLockScreen error={pinError} onUnlock={unlock} />
@@ -153,6 +279,73 @@ export function AppPreferences({ children }: { children: ReactNode }) {
         children
       )}
     </PreferencesContext.Provider>
+  )
+}
+
+function RecoveryUnlockScreen({
+  error,
+  onUnlock,
+}: {
+  error: string | null
+  onUnlock: (phrase: string) => Promise<boolean>
+}) {
+  const { t } = useTranslation()
+  const [phrase, setPhrase] = useState('')
+  const [isChecking, setIsChecking] = useState(false)
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setIsChecking(true)
+    try {
+      if (await onUnlock(phrase)) setPhrase('')
+    } finally {
+      setIsChecking(false)
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-lg items-center px-5 py-8">
+      <form
+        onSubmit={(event) => void submit(event)}
+        className="w-full space-y-5 rounded-2xl bg-surface p-6"
+      >
+        <p className="font-semibold text-brand-500">
+          Soko Book · Jua faida yako
+        </p>
+        <h1 className="text-2xl font-bold">{t('settings.recoveryTitle')}</h1>
+        <p className="text-muted">{t('settings.recoveryUnlockHelp')}</p>
+        <label className="block font-medium">
+          {t('settings.recoveryInputLabel')}
+          <textarea
+            value={phrase}
+            onChange={(event) => setPhrase(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            rows={5}
+            className="mt-1 min-h-32 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
+            required
+          />
+        </label>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-danger-surface p-3 text-danger-text"
+          >
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={isChecking || phrase.trim().length === 0}
+          className="min-h-14 w-full rounded-xl bg-brand-500 px-4 font-bold text-white disabled:opacity-50"
+        >
+          {isChecking
+            ? t('settings.checkingRecoveryKey')
+            : t('settings.unlockWithRecoveryKey')}
+        </button>
+      </form>
+    </main>
   )
 }
 

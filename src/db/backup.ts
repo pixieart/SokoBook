@@ -1,4 +1,11 @@
 import type { SokoBookDatabase } from './database'
+import {
+  isEncryptedTable,
+  readTable,
+  sealingProblem,
+  sealRecord,
+} from './backupSealing'
+import { isProtected } from './protectedDatabase'
 
 type SerializedValue =
   | null
@@ -10,9 +17,15 @@ type SerializedValue =
 
 interface BackupDocument {
   format: 'soko-book-backup'
-  version: 1
+  version: 2
   createdAt: string
   tables: Record<string, SerializedValue[]>
+  /**
+   * Digest of the serialised tables. A backup is the file a trader keeps for a
+   * lost phone, often on a USB stick or sent over WhatsApp; this is what stops
+   * a half-written or edited file restoring as if it were whole.
+   */
+  checksum: string
 }
 
 export interface ParsedBackup {
@@ -116,8 +129,12 @@ async function serialize(value: unknown): Promise<SerializedValue> {
       binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000))
     }
     return {
-      $sokoBookType: 'blob',
+      $sokoBookType:
+        typeof File !== 'undefined' && value instanceof File ? 'file' : 'blob',
       type: value.type,
+      ...(typeof File !== 'undefined' && value instanceof File
+        ? { name: value.name, lastModified: value.lastModified }
+        : {}),
       value: btoa(binary),
     }
   }
@@ -156,19 +173,28 @@ function deserialize(value: unknown): unknown {
     }
     return date
   }
-  if (value.$sokoBookType === 'blob') {
+  if (value.$sokoBookType === 'blob' || value.$sokoBookType === 'file') {
     if (typeof value.value !== 'string' || typeof value.type !== 'string') {
       throw new Error('Backup has an invalid file attachment.')
     }
     try {
-      return new Blob(
-        [Uint8Array.from(atob(value.value), (byte) => byte.charCodeAt(0))],
-        {
-          type: value.type,
-        },
+      const bytes = Uint8Array.from(atob(value.value), (byte) =>
+        byte.charCodeAt(0),
       )
-    } catch {
-      throw new Error('Backup has an invalid file attachment.')
+      if (
+        value.$sokoBookType === 'file' &&
+        typeof value.name === 'string' &&
+        typeof value.lastModified === 'number' &&
+        typeof File !== 'undefined'
+      ) {
+        return new File([bytes], value.name, {
+          type: value.type,
+          lastModified: value.lastModified,
+        })
+      }
+      return new Blob([bytes], { type: value.type })
+    } catch (cause) {
+      throw new Error('Backup has an invalid file attachment.', { cause })
     }
   }
   return Object.fromEntries(
@@ -176,19 +202,47 @@ function deserialize(value: unknown): unknown {
   )
 }
 
+async function digestTables(tables: Record<string, SerializedValue[]>) {
+  const encoded = new TextEncoder().encode(JSON.stringify(tables))
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', encoded)
+  let binary = ''
+  for (const byte of new Uint8Array(hash)) {
+    binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
+/**
+ * Write a backup file.
+ *
+ * When the shop is encrypted, `dataKey` unwraps each row so the file holds the
+ * trader's records, not ciphertext: the file is the thing they keep for a
+ * phone that is lost, and a file full of `{ id, cipher }` cannot be read by
+ * the restore path, an account recovery, or a person. The file stays a file the
+ * trader chose to save; the database beside it is what encryption protects.
+ */
 export async function createBackup(
   database: SokoBookDatabase,
+  dataKey?: CryptoKey,
 ): Promise<BackupDocument> {
+  if (isProtected(database) && !dataKey) {
+    throw new Error('Open the recovery key before exporting this phone’s data.')
+  }
   const tables: Record<string, SerializedValue[]> = {}
   for (const table of database.tables) {
-    const records: unknown[] = await table.toArray()
-    tables[table.name] = await Promise.all(records.map(serialize))
+    const records = dataKey
+      ? await readTable(database, table.name, dataKey)
+      : await table.toArray()
+    tables[table.name] = await Promise.all(
+      records.map((record) => serialize(record)),
+    )
   }
   return {
     format: 'soko-book-backup',
-    version: 1,
+    version: 2,
     createdAt: new Date().toISOString(),
     tables,
+    checksum: await digestTables(tables),
   }
 }
 
@@ -202,9 +256,10 @@ export async function parseBackup(text: string): Promise<ParsedBackup> {
   if (
     !isObject(parsed) ||
     parsed.format !== 'soko-book-backup' ||
-    parsed.version !== 1 ||
+    (parsed.version !== 1 && parsed.version !== 2) ||
     typeof parsed.createdAt !== 'string' ||
-    !isObject(parsed.tables)
+    !isObject(parsed.tables) ||
+    (parsed.version === 2 && typeof parsed.checksum !== 'string')
   ) {
     throw new Error('This file is not a supported Soko Book backup.')
   }
@@ -255,18 +310,73 @@ export async function parseBackup(text: string): Promise<ParsedBackup> {
     tables[tableName] = decoded
     counts[tableName] = decoded.length
   }
+
+  // The digest is checked last, on the decoded records, so a damaged file gets
+  // the specific "missing field" message above when it has one, and the
+  // checksum message when it is merely edited.
+  if (
+    parsed.version === 2 &&
+    (await digestTables(parsed.tables as Record<string, SerializedValue[]>)) !==
+      parsed.checksum
+  ) {
+    throw new Error(
+      'This backup has changed or is damaged. Restoring it could lose records, so it was not opened.',
+    )
+  }
+
   return { tables, counts, createdAt }
 }
 
 export async function restoreBackup(
   database: SokoBookDatabase,
   backup: ParsedBackup,
+  dataKey?: CryptoKey,
 ): Promise<void> {
+  if (isProtected(database) && !dataKey) {
+    throw new Error('Open the recovery key before restoring this phone’s data.')
+  }
   const tables = database.tables
+  // Seal before touching the database: a row that cannot be sealed must not
+  // leave the shop cleared and half refilled.
+  const prepared: Record<string, Record<string, unknown>[]> = {}
+  for (const table of tables) {
+    // A typed table dropped from the file restores as empty rather than
+    // keeping whatever was there; a legacy table keeps its existing rows by
+    // being skipped entirely.
+    if (backup.tables[table.name] === undefined) continue
+    const records = backup.tables[table.name]
+    if (!dataKey || !isEncryptedTable(table.name)) {
+      prepared[table.name] = records
+      continue
+    }
+    const sealed: unknown[] = []
+    for (let index = 0; index < records.length; index += 1) {
+      const record = records[index]
+      const problem = sealingProblem(record)
+      if (problem) {
+        throw new Error(
+          `This backup has a problem in ${table.name} row ${index + 1}: ${problem}`,
+        )
+      }
+      try {
+        sealed.push(await sealRecord(record, dataKey))
+      } catch (cause) {
+        const message =
+          cause instanceof Error
+            ? cause.message
+            : 'The record could not be read.'
+        throw new Error(
+          `This backup has a problem in ${table.name} row ${index + 1}: ${message}`,
+          { cause },
+        )
+      }
+    }
+    prepared[table.name] = sealed as Record<string, unknown>[]
+  }
   await database.transaction('rw', tables, async () => {
     for (const table of tables) await table.clear()
     for (const table of tables) {
-      const records = backup.tables[table.name]
+      const records = prepared[table.name]
       if (records.length > 0) await table.bulkAdd(records)
     }
   })
@@ -281,8 +391,9 @@ export async function clearAllData(database: SokoBookDatabase): Promise<void> {
 
 export async function createCsvExport(
   database: SokoBookDatabase,
+  dataKey?: CryptoKey,
 ): Promise<string> {
-  const backup = await createBackup(database)
+  const backup = await createBackup(database, dataKey)
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`
   const lines = [['Table', 'Record ID', 'Record data'].map(escape).join(',')]
   for (const [tableName, records] of Object.entries(backup.tables)) {

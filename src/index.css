@@ -123,35 +123,30 @@ a {
 }
 
 /*
- * Home header banner. The art is a 3000x1000 (3:1) composition, so the band
- * always keeps exactly that ratio against its own width: no cropping, no
- * letterbox gaps, on any screen. It is capped by the content column width in
- * App.tsx, which keeps it a header on desktop instead of a hero.
+ * Phone brand header.
+ *
+ * The banner art (soko-book-banner.png) is a 3000x1000 lockup: logo tile,
+ * wordmark and tagline. Pinned to 3:1 it was ~107px tall on a 320px phone, so
+ * the whole lockup shrank to a few pixels; stretched to a readable height it
+ * cropped in on the middle of the wordmark. Either way it cannot fit a narrow
+ * screen, so the header draws the lockup itself at a size it controls instead
+ * of scaling a picture of it.
  */
-.home-banner {
-  width: 100%;
-  aspect-ratio: 3 / 1;
-  /* Matches the banner art's own backdrop, which is canvas-colored. */
-  background-color: var(--color-canvas);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-image: url('/soko-book-banner.png');
+.home-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-brand-500);
+  padding: 0.75rem 1.25rem;
+  color: #fff;
 }
 
-/*
- * AVIF/WebP picks. type() was omitted on purpose: the CSS minifier rewrites
- * `url(...) type(...) 1x` into `url(...) 1x type(...)`, an order Chrome
- * rejects, which silently blanked the banner. Without type(), every modern
- * browser resolves image-set() by format support, and the PNG above remains
- * the fallback where image-set() is unknown.
- */
-.home-banner {
-  background-image: image-set(
-    url('/soko-book-banner.avif') 1x,
-    url('/soko-book-banner.webp') 1x
-  );
+@media (min-width: 640px) {
+  .home-header {
+    min-height: 4.5rem;
+    padding-inline: 1.5rem;
+  }
 }
 
 /*

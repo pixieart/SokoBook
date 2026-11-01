@@ -106,6 +106,11 @@ describe('local data backup and restore', () => {
       'paper-list.png',
       new Blob(['packing-photo'], { type: 'image/png' }),
     )
+    await repositories.attachPackingListFile(
+      batchId,
+      new File(['packing-file'], 'packing-list.csv', { type: 'text/csv' }),
+      1,
+    )
     await repositories.savePackingListMapping({ name: 'Description' })
     await repositories.saveSupplierImportPreferences({
       supplierKey: 'supplier',
@@ -121,6 +126,7 @@ describe('local data backup and restore', () => {
     expect(parsed.counts.sales).toBe(1)
     expect(parsed.counts.debtPayments).toBe(1)
     expect(parsed.counts.packingListPhotos).toBe(1)
+    expect(parsed.counts.packingListFiles).toBe(1)
     await createRepositories(destination).createBatch({
       name: 'Should be replaced',
       buyDate: new Date(),
@@ -144,6 +150,9 @@ describe('local data backup and restore', () => {
     expect(
       await (await destination.packingListPhotos.toArray())[0].image.text(),
     ).toBe('packing-photo')
+    const restoredFile = (await destination.packingListFiles.toArray())[0].data
+    expect(restoredFile).toBeInstanceOf(File)
+    await expect(restoredFile.text()).resolves.toBe('packing-file')
     expect(await destination.settings.get(1)).toMatchObject({
       language: 'sw',
       largerText: true,
@@ -193,5 +202,21 @@ describe('local data backup and restore', () => {
     await expect(parseBackup(JSON.stringify(incomplete))).rejects.toThrow(
       'missing buyDate',
     )
+  })
+
+  it('still opens version-one backups made before checksum protection', async () => {
+    const current = await createBackup(source)
+    const previousVersion = {
+      format: current.format,
+      version: 1,
+      createdAt: current.createdAt,
+      tables: current.tables,
+    }
+
+    const parsed = await parseBackup(JSON.stringify(previousVersion))
+
+    expect(parsed.createdAt).toBeInstanceOf(Date)
+    expect(parsed.counts.batches).toBe(0)
+    expect(parsed.counts.packingListFiles).toBe(0)
   })
 })

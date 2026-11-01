@@ -22,8 +22,9 @@ can be added when tagged releases are made.
 - **Phase 5 — Language and offline use:** English and Kiswahili, larger text,
   install prompt, offline status, app-shell caching, and route-level loading.
 - **Phase 6 — Privacy and debts:** Optional hashed PIN lock, on-device data
-  explanation, JSON/CSV export, backup restore preview, confirmed data wipe,
-  and customer-grouped partial debt payments.
+  explanation, optional encrypted records with a recovery phrase, JSON/CSV
+  export, backup restore preview, confirmed data wipe, and customer-grouped
+  partial debt payments.
 - **Phase 7 — Deployment and feedback preparation:** Vercel/Netlify SPA rewrite
   rules, configurable WhatsApp feedback link, deployment documentation, and
   case-study placeholders. No analytics added.

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { db } from '../db'
+import { clearVaultKey } from '../db/dataVault'
+import { useAppPreferences } from './appPreferencesContext'
 import {
   clearAllData,
   createBackup,
@@ -22,6 +24,7 @@ function saveFile(contents: BlobPart, filename: string, mimeType: string) {
 
 export function YourDataSection() {
   const { t, i18n } = useTranslation()
+  const { dataKey, isVaultEnabled } = useAppPreferences()
   const [preview, setPreview] = useState<ParsedBackup | null>(null)
   const [backupName, setBackupName] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -33,7 +36,7 @@ export function YourDataSection() {
   async function exportJson() {
     setError(null)
     try {
-      const backup = await createBackup(db)
+      const backup = await createBackup(db, dataKey)
       saveFile(
         JSON.stringify(backup, null, 2),
         `soko-book-backup-${new Date().toISOString().slice(0, 10)}.json`,
@@ -47,7 +50,7 @@ export function YourDataSection() {
   async function exportCsv() {
     setError(null)
     try {
-      const csv = await createCsvExport(db)
+      const csv = await createCsvExport(db, dataKey)
       saveFile(
         csv,
         `soko-book-export-${new Date().toISOString().slice(0, 10)}.csv`,
@@ -79,7 +82,7 @@ export function YourDataSection() {
     setIsBusy(true)
     setError(null)
     try {
-      await restoreBackup(db, preview)
+      await restoreBackup(db, preview, dataKey)
       setNotice(t('settings.restoreSuccess'))
       setPreview(null)
       setBackupName('')
@@ -98,6 +101,8 @@ export function YourDataSection() {
     setNotice(null)
     try {
       await clearAllData(db)
+      await clearVaultKey()
+      window.location.reload()
     } catch {
       setError(t('settings.deleteFailed'))
       setIsBusy(false)
@@ -112,6 +117,7 @@ export function YourDataSection() {
     ownerWithdrawals: t('settings.tables.ownerWithdrawals'),
     settings: t('settings.tables.settings'),
     packingListPhotos: t('settings.tables.photos'),
+    packingListFiles: t('settings.tables.files'),
     packingListMappings: t('settings.tables.mappings'),
     incomingDeliveries: t('settings.tables.deliveries'),
     incomingDeliveryItems: t('settings.tables.deliveryItems'),
@@ -131,6 +137,11 @@ export function YourDataSection() {
         <h2 className="text-lg font-bold">{t('settings.yourData')}</h2>
         <p className="text-sm text-muted">{t('settings.privacyText')}</p>
         <p className="text-sm text-muted">{t('settings.pinBackupNote')}</p>
+        {isVaultEnabled && (
+          <p className="text-sm text-muted">
+            {t('settings.backupUnencrypted')}
+          </p>
+        )}
       </div>
 
       {error && (

@@ -58,6 +58,8 @@ const en = {
       'Your business records stay in this phone’s browser storage. Soko Book does not upload them to a server. If you choose to share a monthly report, only the report you select is shared. Backup files are saved where you choose.',
     pinBackupNote:
       'A PIN lock is not encryption. A backup includes your PIN hash and should be kept private.',
+    backupUnencrypted:
+      'Backup files are not encrypted. Anyone who can open the file can read your records; keep it private.',
     exportJson: 'Save full backup (JSON)',
     exportCsv: 'Save spreadsheet export (CSV)',
     exportHelp:
@@ -103,6 +105,38 @@ const en = {
     sendFeedback: 'Send feedback on WhatsApp',
     feedbackMessage:
       'Hello Soko Book team, I would like to share feedback about the app.',
+    vaultTitle: 'Encrypt records on this phone',
+    vaultHelp:
+      'Optional extra protection. Your records stay on this phone, but you will need your recovery phrase whenever you open the app. If you lose the phrase, nobody can recover encrypted records.',
+    vaultEnabled: 'Your business records are encrypted on this phone.',
+    createRecoveryKey: 'Create a recovery phrase',
+    recoveryPhraseTitle: 'Write down your recovery phrase',
+    recoveryPhraseHelp:
+      'These 25 words are the only way to open encrypted records. Download or write them down, keep them private, and do not send them to anyone.',
+    downloadRecoveryKey: 'Download recovery phrase',
+    recoveryConfirmLabel: 'Enter all 25 words to confirm',
+    recoveryConfirmHelp:
+      'Paste all {{count}} words here after saving them somewhere safe.',
+    enableEncryption: 'Protect my records',
+    creatingVault: 'Protecting your data…',
+    recoveryPhraseMismatch: 'The words do not match. Check and try again.',
+    recoveryInvalid: 'Check the recovery words and try again.',
+    recoveryTitle: 'Open your records',
+    recoveryUnlockHelp:
+      'Enter the 25-word recovery phrase you saved when you protected this phone.',
+    recoveryInputLabel: 'Recovery phrase',
+    checkingRecoveryKey: 'Checking…',
+    unlockWithRecoveryKey: 'Open Soko Book',
+    recoveryIncorrect: 'That recovery phrase does not open these records.',
+    vaultUnlockError:
+      'Could not open the saved records. Check the phrase and try again.',
+    vaultLoadError:
+      'Could not check this phone’s saved protection key. Your records have not been opened.',
+    recoveryMissing:
+      'The key for these encrypted records is missing on this phone. Without a saved recovery phrase or backup, they cannot be opened.',
+    vaultSetupError:
+      'Could not protect this phone’s records. Your existing records were not replaced.',
+    retry: 'Try again',
     tables: {
       batches: 'Batches',
       batchItems: 'Stock items',
@@ -111,6 +145,7 @@ const en = {
       ownerWithdrawals: 'Withdrawals',
       settings: 'Settings',
       photos: 'Packing list photos',
+      files: 'Packing list files',
       mappings: 'Saved column choices',
       deliveries: 'Incoming deliveries',
       deliveryItems: 'Delivery items',
@@ -835,6 +870,8 @@ const sw = {
       'Rekodi za biashara zinabaki kwenye hifadhi ya kivinjari ya simu hii. Soko Book haizipakii kwenye seva. Ukichagua kushiriki ripoti ya mwezi, ripoti uliyochagua pekee ndiyo inashirikiwa. Nakala huhifadhiwa mahali unapochagua.',
     pinBackupNote:
       'PIN haifichi data. Nakala inajumuisha alama ya PIN yako; ihifadhi kwa siri.',
+    backupUnencrypted:
+      'Faili za nakala hazijafichwa. Mtu yeyote anayeweza kufungua faili anaweza kusoma rekodi zako; ihifadhi kwa siri.',
     exportJson: 'Hifadhi nakala kamili (JSON)',
     exportCsv: 'Hifadhi faili ya jedwali (CSV)',
     exportHelp:
@@ -879,6 +916,38 @@ const sw = {
     sendFeedback: 'Tuma maoni kwa WhatsApp',
     feedbackMessage:
       'Habari timu ya Soko Book, ningependa kutoa maoni kuhusu programu.',
+    vaultTitle: 'Ficha rekodi kwenye simu hii',
+    vaultHelp:
+      'Ulinzi wa ziada ni hiari. Rekodi zako hubaki kwenye simu hii, lakini utahitaji maneno ya kufungua kila unapofungua programu. Ukipoteza maneno hayo, hakuna anayeweza kurejesha rekodi zilizofichwa.',
+    vaultEnabled: 'Rekodi za biashara zimefichwa kwenye simu hii.',
+    createRecoveryKey: 'Tengeneza maneno ya kufungua',
+    recoveryPhraseTitle: 'Andika maneno yako ya kufungua',
+    recoveryPhraseHelp:
+      'Maneno haya 25 ndiyo njia pekee ya kufungua rekodi zilizofichwa. Pakua au uyaandike, yahifadhi kwa siri, na usiyatumie kwa mtu mwingine.',
+    downloadRecoveryKey: 'Pakua maneno ya kufungua',
+    recoveryConfirmLabel: 'Weka maneno yote 25 kuthibitisha',
+    recoveryConfirmHelp:
+      'Bandika maneno yote {{count}} hapa baada ya kuyahifadhi mahali salama.',
+    enableEncryption: 'Ficha rekodi zangu',
+    creatingVault: 'Inaficha data yako…',
+    recoveryPhraseMismatch: 'Maneno hayalingani. Yakague na ujaribu tena.',
+    recoveryInvalid: 'Kagua maneno ya kufungua kisha ujaribu tena.',
+    recoveryTitle: 'Fungua rekodi zako',
+    recoveryUnlockHelp:
+      'Weka maneno 25 ya kufungua uliyohifadhi ulipolinda simu hii.',
+    recoveryInputLabel: 'Maneno ya kufungua',
+    checkingRecoveryKey: 'Inakagua…',
+    unlockWithRecoveryKey: 'Fungua Soko Book',
+    recoveryIncorrect: 'Maneno hayo hayafungui rekodi hizi.',
+    vaultUnlockError:
+      'Rekodi zilizohifadhiwa hazikufunguka. Kagua maneno ujaribu tena.',
+    vaultLoadError:
+      'Ufunguo wa ulinzi wa simu hii haukukaguliwa. Rekodi zako hazijafunguliwa.',
+    recoveryMissing:
+      'Ufunguo wa rekodi hizi haupo kwenye simu hii. Bila maneno ya kufungua au nakala uliyohifadhi, haziwezi kufunguliwa.',
+    vaultSetupError:
+      'Rekodi za simu hii hazikufichwa. Rekodi zako za sasa hazikubadilishwa.',
+    retry: 'Jaribu tena',
     tables: {
       batches: 'Mabale',
       batchItems: 'Bidhaa',
@@ -887,6 +956,7 @@ const sw = {
       ownerWithdrawals: 'Pesa zilizochukuliwa',
       settings: 'Mipangilio',
       photos: 'Picha za orodha',
+      files: 'Faili za orodha',
       mappings: 'Safu zilizohifadhiwa',
       deliveries: 'Mizigo inayoingia',
       deliveryItems: 'Bidhaa za mzigo',

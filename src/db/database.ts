@@ -30,7 +30,13 @@ interface StoredSupplierImportPreferences extends SupplierImportPreferences {
   id: string
 }
 
+interface LegacyRecord extends Record<string, unknown> {
+  id?: number
+}
+
 export class SokoBookDatabase extends Dexie {
+  stock!: EntityTable<LegacyRecord, 'id'>
+  money!: EntityTable<LegacyRecord, 'id'>
   batches!: EntityTable<Batch, 'id'>
   batchItems!: EntityTable<BatchItem, 'id'>
   sales!: EntityTable<Sale, 'id'>

@@ -75,15 +75,27 @@ function ApplicationShell() {
         <AppNav />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* The sidebar carries the brand on tablet/desktop, so the banner
-              is a phone-only header. */}
-          <header className="border-b border-line bg-surface md:hidden">
-            <h1 className="sr-only">Soko Book</h1>
-            <div
-              role="img"
-              aria-label={`Soko Book — ${t('app.slogan')}`}
-              className="home-banner"
+          {/*
+            The sidebar carries the brand on tablet/desktop, so the header is
+            phone-only. See .home-header in index.css for why the lockup is
+            drawn in HTML rather than the banner image.
+          */}
+          <header className="home-header md:hidden">
+            <img
+              src="/soko-book-logo-192.png"
+              alt=""
+              width="40"
+              height="40"
+              className="size-10 shrink-0 rounded-[0.7rem] bg-surface p-[3px]"
             />
+            <div className="min-w-0">
+              <h1 className="font-display text-lg font-bold leading-tight tracking-tight sm:text-xl">
+                Soko Book
+              </h1>
+              <p className="truncate text-xs font-medium text-white/85 sm:text-sm">
+                {t('app.slogan')}
+              </p>
+            </div>
           </header>
 
           {/*

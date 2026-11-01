@@ -27,9 +27,15 @@ targets, short forms, and plain English and Kiswahili.
 - General stock, margins, slow-moving stock, and restock tracking.
 - Weekly money summaries and monthly business evaluation.
 - Customer-grouped credit balances with partial debt payments.
-- Optional PIN lock, full JSON backup/restore, and CSV export.
+- Optional PIN lock and optional on-device record encryption with a recovery
+  phrase.
+- Full JSON backup/restore and CSV export.
 - English and Kiswahili, larger text option, and install/offline indicators.
 - WhatsApp feedback link; no third-party analytics.
+
+The recovery phrase is required each time encrypted records are opened. Keep it
+somewhere safe: Soko Book cannot recover encrypted records if the phrase is
+lost. Backup files are readable JSON/CSV files and should also be kept private.
 
 ## Technology
 
