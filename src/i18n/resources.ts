@@ -806,6 +806,37 @@ const en = {
   more: {
     title: 'More',
     description: 'Settings and other tools are available here.',
+    settings: 'Settings',
+    settingsHelp: 'Choose a language and make words easier to read.',
+    data: 'Your data and privacy',
+    dataHelp:
+      'Protect, back up, restore, or delete what is saved on this phone.',
+    help: 'Help and feedback',
+    helpHelp: 'Need help or have an idea? Send us a message on WhatsApp.',
+    tutorialStep: 'Step {{current}} of {{total}}',
+    tutorialSkip: 'Skip tutorial',
+    tutorialBack: 'Back',
+    tutorialNext: 'Next',
+    tutorialDone: 'Start using Soko Book',
+    tutorialReplay: 'Show me how to use Soko Book',
+    tutorialSteps: [
+      {
+        title: 'Welcome to Soko Book',
+        help: 'This app keeps your business records on this phone. You can use it without internet.',
+      },
+      {
+        title: '1. Add your stock',
+        help: 'Open Stock, tap Add batch, and enter the clothes, quantity, and prices. Your stock is ready for sales.',
+      },
+      {
+        title: '2. Record each sale',
+        help: 'Tap Sell, choose the item and quantity, then choose Cash, M-Pesa, or Credit. Stock updates for you.',
+      },
+      {
+        title: '3. Check money and keep records safe',
+        help: 'Money shows expenses, profit, and customer debts. In More → Your data and privacy, save a backup regularly.',
+      },
+    ],
   },
 } as const
 
@@ -1613,6 +1644,37 @@ const sw = {
   more: {
     title: 'Zaidi',
     description: 'Mipangilio na zana nyingine zinapatikana hapa.',
+    settings: 'Mipangilio',
+    settingsHelp: 'Chagua lugha na ufanye maneno yawe rahisi kusoma.',
+    data: 'Data yako na faragha',
+    dataHelp:
+      'Linda, hifadhi, rejesha au futa data iliyohifadhiwa kwenye simu hii.',
+    help: 'Msaada na maoni',
+    helpHelp: 'Unahitaji msaada au una wazo? Tutumie ujumbe kwa WhatsApp.',
+    tutorialStep: 'Hatua ya {{current}} kati ya {{total}}',
+    tutorialSkip: 'Ruka mafunzo',
+    tutorialBack: 'Rudi',
+    tutorialNext: 'Endelea',
+    tutorialDone: 'Anza kutumia Soko Book',
+    tutorialReplay: 'Nionyeshe jinsi ya kutumia Soko Book',
+    tutorialSteps: [
+      {
+        title: 'Karibu Soko Book',
+        help: 'Programu hii huhifadhi rekodi za biashara kwenye simu hii. Unaweza kuitumia bila intaneti.',
+      },
+      {
+        title: '1. Ongeza bidhaa zako',
+        help: 'Fungua Bidhaa, gusa Ongeza bale, kisha weka nguo, idadi na bei. Bidhaa zako zitakuwa tayari kuuzwa.',
+      },
+      {
+        title: '2. Rekodi kila mauzo',
+        help: 'Gusa Uza, chagua bidhaa na idadi, kisha chagua Pesa taslimu, M-Pesa au Deni. Idadi ya bidhaa itajirekebisha.',
+      },
+      {
+        title: '3. Angalia pesa na linda rekodi',
+        help: 'Pesa inaonyesha matumizi, faida na madeni ya wateja. Kwenye Zaidi → Data yako na faragha, hifadhi nakala mara kwa mara.',
+      },
+    ],
   },
 }
 

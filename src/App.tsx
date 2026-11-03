@@ -1,10 +1,15 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { AppTutorial } from './components/AppTutorial'
+import { hasCompletedTutorial } from './components/tutorialStorage'
 import { AppPreferences } from './components/AppPreferences'
 import { AppNav } from './components/BottomNav'
 import { ConnectivityAndInstall } from './components/ConnectivityAndInstall'
+import { DataPrivacyPage } from './components/DataPrivacyPage'
+import { HelpPage } from './components/HelpPage'
 import { HomePage } from './components/HomePage'
+import { MorePage } from './components/MorePage'
 import { SettingsPage } from './components/SettingsPage'
 const MonthlyEvaluationPage = lazy(() =>
   import('./features/money/MonthlyEvaluationPage').then((module) => ({
@@ -67,6 +72,9 @@ export default function App() {
 
 function ApplicationShell() {
   const { t } = useTranslation()
+  const [showTutorial, setShowTutorial] = useState(
+    () => !hasCompletedTutorial(),
+  )
 
   return (
     <BrowserRouter>
@@ -136,13 +144,22 @@ function ApplicationShell() {
                   path="/money/monthly"
                   element={<MonthlyEvaluationPage />}
                 />
-                <Route path="/more" element={<SettingsPage />} />
+                <Route path="/more" element={<MorePage />} />
+                <Route path="/more/settings" element={<SettingsPage />} />
+                <Route path="/more/data" element={<DataPrivacyPage />} />
+                <Route
+                  path="/more/help"
+                  element={
+                    <HelpPage onStartTutorial={() => setShowTutorial(true)} />
+                  }
+                />
                 <Route path="*" element={<HomePage />} />
               </Routes>
             </Suspense>
           </main>
         </div>
       </div>
+      {showTutorial && <AppTutorial onClose={() => setShowTutorial(false)} />}
     </BrowserRouter>
   )
 }
