@@ -144,7 +144,12 @@ function ApplicationShell() {
                   path="/money/monthly"
                   element={<MonthlyEvaluationPage />}
                 />
-                <Route path="/more" element={<MorePage />} />
+                <Route
+                  path="/more"
+                  element={
+                    <MorePage onStartTutorial={() => setShowTutorial(true)} />
+                  }
+                />
                 <Route path="/more/settings" element={<SettingsPage />} />
                 <Route path="/more/data" element={<DataPrivacyPage />} />
                 <Route

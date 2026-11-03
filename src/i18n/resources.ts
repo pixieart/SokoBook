@@ -813,28 +813,40 @@ const en = {
       'Protect, back up, restore, or delete what is saved on this phone.',
     help: 'Help and feedback',
     helpHelp: 'Need help or have an idea? Send us a message on WhatsApp.',
+    tutorialHelp: 'See where to find Stock, Sell, Money and your backups.',
     tutorialStep: 'Step {{current}} of {{total}}',
     tutorialSkip: 'Skip tutorial',
     tutorialBack: 'Back',
     tutorialNext: 'Next',
     tutorialDone: 'Start using Soko Book',
     tutorialReplay: 'Show me how to use Soko Book',
+    tutorialWhere: 'Where to find it',
+    tutorialStay:
+      'Use Back and Next to go through the guide. Choose Skip tutorial or Start using Soko Book when you are ready to leave.',
     tutorialSteps: [
       {
         title: 'Welcome to Soko Book',
         help: 'This app keeps your business records on this phone. You can use it without internet.',
+        location:
+          'Main menu: Home, Stock, Sell, Money and More. On phones it is along the bottom; on larger screens it is on the left.',
       },
       {
         title: '1. Add your stock',
         help: 'Open Stock, tap Add batch, and enter the clothes, quantity, and prices. Your stock is ready for sales.',
+        location:
+          'On a phone, tap Stock in the bottom menu. On a larger screen, tap Stock in the left menu.',
       },
       {
         title: '2. Record each sale',
         help: 'Tap Sell, choose the item and quantity, then choose Cash, M-Pesa, or Credit. Stock updates for you.',
+        location:
+          'On a phone, tap the big + button in the middle of the bottom menu. On a larger screen, tap Sell at the top of the left menu.',
       },
       {
         title: '3. Check money and keep records safe',
         help: 'Money shows expenses, profit, and customer debts. In More → Your data and privacy, save a backup regularly.',
+        location:
+          'Money: tap Money in the bottom menu (or the left menu on a larger screen). Backups: tap More, then Your data and privacy.',
       },
     ],
   },
@@ -1651,28 +1663,40 @@ const sw = {
       'Linda, hifadhi, rejesha au futa data iliyohifadhiwa kwenye simu hii.',
     help: 'Msaada na maoni',
     helpHelp: 'Unahitaji msaada au una wazo? Tutumie ujumbe kwa WhatsApp.',
+    tutorialHelp: 'Jifunze mahali pa kupata Bidhaa, Uza, Pesa na nakala zako.',
     tutorialStep: 'Hatua ya {{current}} kati ya {{total}}',
     tutorialSkip: 'Ruka mafunzo',
     tutorialBack: 'Rudi',
     tutorialNext: 'Endelea',
     tutorialDone: 'Anza kutumia Soko Book',
     tutorialReplay: 'Nionyeshe jinsi ya kutumia Soko Book',
+    tutorialWhere: 'Utapata wapi',
+    tutorialStay:
+      'Tumia Rudi na Endelea kupitia mafunzo. Gusa Ruka mafunzo au Anza kutumia Soko Book ukiwa tayari kutoka.',
     tutorialSteps: [
       {
         title: 'Karibu Soko Book',
         help: 'Programu hii huhifadhi rekodi za biashara kwenye simu hii. Unaweza kuitumia bila intaneti.',
+        location:
+          'Menyu kuu: Nyumbani, Bidhaa, Uza, Pesa na Zaidi. Kwenye simu iko chini ya skrini; kwenye skrini kubwa iko kushoto.',
       },
       {
         title: '1. Ongeza bidhaa zako',
         help: 'Fungua Bidhaa, gusa Ongeza bale, kisha weka nguo, idadi na bei. Bidhaa zako zitakuwa tayari kuuzwa.',
+        location:
+          'Kwenye simu, gusa Bidhaa kwenye menyu ya chini. Kwenye skrini kubwa, gusa Bidhaa kwenye menyu ya kushoto.',
       },
       {
         title: '2. Rekodi kila mauzo',
         help: 'Gusa Uza, chagua bidhaa na idadi, kisha chagua Pesa taslimu, M-Pesa au Deni. Idadi ya bidhaa itajirekebisha.',
+        location:
+          'Kwenye simu, gusa kitufe kikubwa cha + katikati ya menyu ya chini. Kwenye skrini kubwa, gusa Uza juu ya menyu ya kushoto.',
       },
       {
         title: '3. Angalia pesa na linda rekodi',
         help: 'Pesa inaonyesha matumizi, faida na madeni ya wateja. Kwenye Zaidi → Data yako na faragha, hifadhi nakala mara kwa mara.',
+        location:
+          'Pesa: gusa Pesa kwenye menyu ya chini (au menyu ya kushoto kwenye skrini kubwa). Nakala: gusa Zaidi, kisha Data yako na faragha.',
       },
     ],
   },

@@ -24,6 +24,7 @@ export function AppTutorial({ onClose }: { onClose: () => void }) {
 
   const stepTitle = t(`more.tutorialSteps.${step}.title`)
   const stepHelp = t(`more.tutorialSteps.${step}.help`)
+  const stepLocation = t(`more.tutorialSteps.${step}.location`)
 
   return (
     <dialog
@@ -32,7 +33,6 @@ export function AppTutorial({ onClose }: { onClose: () => void }) {
       aria-describedby="tutorial-help"
       onCancel={(event) => {
         event.preventDefault()
-        finish()
       }}
       className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
     >
@@ -48,6 +48,13 @@ export function AppTutorial({ onClose }: { onClose: () => void }) {
             {stepHelp}
           </p>
         </div>
+        <div className="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
+          <p className="mb-1 text-sm font-bold text-brand-700">
+            {t('more.tutorialWhere')}
+          </p>
+          <p className="text-sm font-medium text-ink">{stepLocation}</p>
+        </div>
+        <p className="text-sm text-muted">{t('more.tutorialStay')}</p>
         <div className="flex gap-2" aria-hidden="true">
           {Array.from({ length: stepCount }, (_, index) => (
             <span
