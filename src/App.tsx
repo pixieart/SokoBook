@@ -71,7 +71,7 @@ function ApplicationShell() {
   return (
     <BrowserRouter>
       {/* Phone: one column. Tablet/desktop: sidebar beside a wider content area. */}
-      <div className="flex min-h-screen bg-canvas">
+      <div className="flex min-h-screen min-w-0 bg-canvas">
         <AppNav />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -103,7 +103,7 @@ function ApplicationShell() {
             indicator inset, with room to spare. Written as an explicit sum so
             raising the nav height cannot silently clip page content.
           */}
-          <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10 xl:max-w-6xl">
+          <main className="mx-auto min-w-0 w-full max-w-3xl flex-1 px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10 xl:max-w-6xl">
             {/*
               Status messages sit in normal flow at the top of the page.
               A fixed banner always covers whatever happens to be at that

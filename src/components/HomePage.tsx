@@ -28,7 +28,9 @@ export function HomePage() {
     <section className="space-y-5">
       <div>
         <p className="text-sm font-medium text-muted">{t('home.welcome')}</p>
-        <h1 className="mt-1 text-2xl font-bold">{t('home.title')}</h1>
+        <h1 className="mt-1 text-xl font-bold leading-tight sm:text-2xl">
+          {t('home.title')}
+        </h1>
       </div>
 
       {loadError && (
@@ -50,7 +52,7 @@ export function HomePage() {
             <p className="text-sm font-medium text-white/80">
               {t('home.salesToday')}
             </p>
-            <p className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            <p className="mt-2 font-display text-xl font-bold tracking-tight sm:text-3xl">
               {t('home.noSalesToday')}
             </p>
             <Link
@@ -66,7 +68,7 @@ export function HomePage() {
             <p className="text-sm font-medium text-white/80">
               {t('home.salesToday')}
             </p>
-            <p className="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            <p className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-5xl">
               {formatKes(today.salesTotal)}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
